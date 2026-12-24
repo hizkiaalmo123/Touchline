@@ -1,4 +1,4 @@
-const C='touchline-v14',FILES=['./','index.html','manifest.webmanifest','logo-192.png','logo-512.png','mask-192.png','mask-512.png'];
+const C='touchline-v16',FILES=['./','index.html','manifest.webmanifest','logo-192.png','logo-512.png','mask-192.png','mask-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('touchline-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 /* jaringan dulu agar pembaruan masuk, cache saat offline */

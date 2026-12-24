@@ -843,7 +843,7 @@ const knownPot=p=>p.club===G.userClub||p.scouted===2||(p.o>=86&&p.age>=25)?Strin
 function importance(p){if(p.club==='free'||p.club==='ext')return 0;return seniorSquad(p.club).filter(q=>q.o>p.o).length}
 function askingPrice(p){if(p.club==='free')return 0;const rank=importance(p);let m=rank<3?1.75:rank<11?1.4:rank<17?1.12:.95;const yrs=p.until-G.year;if(yrs<=1)m*=.75;else if(yrs>=4)m*=1.12;if(p.listed)m*=.75;if(p.age<=22&&p.pot>=85)m*=1.2;if(p.mor<45)m*=.88;if(p.club==='ext')m=1.3;return Math.round(p.val*m/1e5)*1e5}
 function wageDemand(p,clubId){const c=G.clubs[clubId];const from=G.clubs[p.club];let w=Math.max(p.wage*1.12,marketWage(p));const step=(from?from.rep:65)-c.rep;if(step>0)w*=1+step*.028;if(p.club==='free')w*=1.05;return Math.round(w/500)*500}
-const willJoin=(p,c)=>{const need=p.rep-(c.rep+ (G.manager.rep-60)*.15);return need<=9||p.age>=33&&need<=16||p.age<=19&&need<=12};
+const willJoin=(p,c)=>{const need=p.rep-(c.rep+ (G.manager.rep-60)*.15);if(c.id===G.userClub){/* level liga & peluang bermain */const from=G.clubs[p.club];let x=0;if(c.league&&c.league.endsWith('2')&&from&&from.league&&!from.league.endsWith('2'))x+=6;const same=seniorSquad(c.id).filter(q=>q.pos===p.pos).map(q=>q.o).sort((a,b)=>b-a);if(p.age>21&&p.age<32&&same.length>1&&p.o<same[1]-5)x+=5;if(p.age>21&&p.age<32&&same.length>1&&p.o<same[1]-8&&!p.listed)return false;/* bintang betah di klub setara */if(from&&from.league&&from.rep>=c.rep-3&&p.o>=85&&p.age<32&&!p.listed)return false;if(x&&need+x>9&&!(p.age>=33&&need+x<=16))return false}return need<=9||p.age>=33&&need<=16||p.age<=19&&need<=12};
 function canSell(p){if(p.club==='free'||p.club==='ext')return true;const sq=seniorSquad(p.club);return sq.length>16&&!(p.pos==='GK'&&sq.filter(q=>q.pos==='GK').length<=2)}
 function movePlayer(p,toId,fee){const from=G.clubs[p.club],to=G.clubs[toId];if(from){from.squad=from.squad.filter(x=>x!==p.id);money(from,'sales',fee);if(from.id!==G.userClub)from.tb+=fee*.7;else from.tb+=Math.round(fee*.75);if(from.tactics)cleanTactics(from)}
  money(to,'buys',-fee);to.tb=Math.max(0,to.tb-fee);p.club=toId;to.squad.push(p.id);p.joined=G.year;p.listed=false;p.loanListed=false;p.loan=null;p.res=false;p.youth=false;p.num=0;assignNumbers(toId);p.val=calcValue(p);
@@ -1206,10 +1206,10 @@ SCREENS.transfers=()=>{const c=myClub(),f=UI.f=Object.assign({screen:'transfers'
  if(f.tab==='mine'){const mine=seniorSquad(c.id).filter(p=>p.listed),out=Object.values(G.players).filter(p=>p.loan&&p.loan.from===c.id),offers=G.inbox.filter(m=>m.action);
   return head+`<div class="card"><h2>Tawaran masuk</h2>${offers.map(offerHtml).join('')||'<p class="mu">Belum ada tawaran.</p>'}</div><div class="grid"><div class="card"><h2>Transfer listed</h2>${table(['Nama','Nilai'],mine.map(p=>`<tr><td>${pLink(p)}</td><td>${fmtM(p.val)}</td></tr>`))}<p class="small mu">Buka profil pemain untuk menjual atau meminjamkan.</p></div><div class="card"><h2>Sedang dipinjamkan</h2>${table(['Nama','Di klub',''],out.map(p=>`<tr><td>${pLink(p)}</td><td>${esc(clubName(p.club))}</td><td><button class="sm" data-act="recall" data-id="${p.id}">Panggil</button></td></tr>`))}</div></div>`}
  const q=f.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- let list=Object.values(G.players).filter(p=>p.club!==c.id&&!p.youth&&inGroup(p,f.g)&&(!q||p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))&&(!+f.age||p.age<=+f.age)&&p.o>=+f.minO&&(!+f.minP||p.pot>=+f.minP)&&(!+f.val||p.val<=+f.val)&&(!f.nat||p.nat===f.nat)&&(!f.lg||(G.clubs[p.club]&&G.clubs[p.club].league===f.lg))&&(!f.club||p.club===f.club)&&(!f.avail||(f.avail==='free'?p.club==='free':f.avail==='listed'?p.listed:f.avail==='expiring'?p.until-G.year<=1:f.avail==='loan'?!!p.loanListed:p.val<=c.tb&&willJoin(p,c))));
+ let list=Object.values(G.players).filter(p=>p.club!==c.id&&!p.youth&&inGroup(p,f.g)&&(!q||p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))&&(!+f.age||p.age<=+f.age)&&p.o>=+f.minO&&(!+f.minP||p.pot>=+f.minP)&&(!+f.val||p.val<=+f.val)&&(!f.nat||p.nat===f.nat)&&(!f.lg||(G.clubs[p.club]&&G.clubs[p.club].league===f.lg))&&(!f.club||p.club===f.club)&&(!f.int||(willJoin(p,c)&&wageBill(c.id)+wageDemand(p,c.id)<=c.wb))&&(!f.avail||(f.avail==='free'?p.club==='free':f.avail==='listed'?p.listed:f.avail==='expiring'?p.until-G.year<=1:f.avail==='loan'?!!p.loanListed:p.val<=c.tb&&willJoin(p,c))));
  sortRows(list,f.sort,f.dir);const total=list.length,shown=list.slice(0,f.page*40);
  const nats=Object.keys(NATS).sort((a,b)=>NATS[a].localeCompare(NATS[b]));
- return head+`<div class="filters"><input data-ch="f" data-k="q" value="${esc(f.q)}" placeholder="Cari nama…">${sel('g',Object.entries(POSGROUP).concat(POSITIONS.slice(1).map(p=>[p,p])),f.g)}${sel('age',[[0,'Semua usia'],[19,'≤19'],[21,'≤21'],[25,'≤25'],[30,'≤30']],f.age)}${sel('minO',[[0,'Rating apa pun'],[70,'70+'],[75,'75+'],[80,'80+'],[85,'85+']],f.minO)}${sel('minP',[[0,'Potensi apa pun'],[80,'Pot 80+'],[85,'Pot 85+'],[90,'Pot 90+']],f.minP)}${sel('val',[[0,'Semua harga'],[5e6,'≤ €5 jt'],[2e7,'≤ €20 jt'],[5e7,'≤ €50 jt'],[1e8,'≤ €100 jt']],f.val)}${sel('nat',[['','Semua negara'],...nats.map(n=>[n,NATS[n]])],f.nat)}${sel('lg',[['','Semua liga'],...Object.entries(LEAGUES).map(([k,v])=>[k,v.name])],f.lg)}${sel('avail',[['','Semua status'],['can','Terjangkau'],['listed','Transfer listed'],['free','Bebas transfer'],['expiring','Kontrak akan habis'],['loan','Siap dipinjamkan']],f.avail)}${sel('club',[['','Semua klub'],...Object.values(G.clubs).filter(x=>x.id!==c.id&&(f.lg?x.league===f.lg:x.league)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name])],f.club||'')}</div>
+ return head+`<div class="filters"><input data-ch="f" data-k="q" value="${esc(f.q)}" placeholder="Cari nama…">${sel('g',Object.entries(POSGROUP).concat(POSITIONS.slice(1).map(p=>[p,p])),f.g)}${sel('age',[[0,'Semua usia'],[19,'≤19'],[21,'≤21'],[25,'≤25'],[30,'≤30']],f.age)}${sel('minO',[[0,'Rating apa pun'],[70,'70+'],[75,'75+'],[80,'80+'],[85,'85+']],f.minO)}${sel('minP',[[0,'Potensi apa pun'],[80,'Pot 80+'],[85,'Pot 85+'],[90,'Pot 90+']],f.minP)}${sel('val',[[0,'Semua harga'],[5e6,'≤ €5 jt'],[2e7,'≤ €20 jt'],[5e7,'≤ €50 jt'],[1e8,'≤ €100 jt']],f.val)}${sel('nat',[['','Semua negara'],...nats.map(n=>[n,NATS[n]])],f.nat)}${sel('lg',[['','Semua liga'],...Object.entries(LEAGUES).map(([k,v])=>[k,v.name])],f.lg)}${sel('int',[['','Semua minat'],['1','Tertarik bergabung']],f.int||'')}<button data-act="fReset">Reset Filter</button>${sel('avail',[['','Semua status'],['can','Terjangkau'],['listed','Transfer listed'],['free','Bebas transfer'],['expiring','Kontrak akan habis'],['loan','Siap dipinjamkan']],f.avail)}${sel('club',[['','Semua klub'],...Object.values(G.clubs).filter(x=>x.id!==c.id&&(f.lg?x.league===f.lg:x.league)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name])],f.club||'')}</div>
  <div class="card">${table([th('Nama','n'),th('Pos','pos'),th('Usia','age'),th('Rat','o'),'Pot','Klub',th('Nilai','val'),th('Gaji','wage'),'Kontrak'],shown.map(p=>`<tr class="click" data-act="player" data-id="${p.id}"><td><b>${esc(p.d)}</b><br><span class="small mu">${esc(natName(p.nat))}</span></td><td>${posTag(p.pos)}</td><td>${p.age}</td><td>${ovr(p.o)}</td><td>${knownPot(p)}</td><td class="small">${esc(clubName(p.club))}</td><td>${fmtM(p.val)}</td><td>${fmtM(p.wage)}</td><td>${p.until}</td></tr>`))}</div>
  <div class="row between"><span class="small mu">${shown.length} dari ${total} pemain</span>${total>shown.length?'<button data-act="more">Muat lagi</button>':''}</div>`};
 ACT.tab=t=>{UI.f.tab=t;render()};ACT.more=()=>{UI.f.page++;render()};
@@ -1280,7 +1280,7 @@ ACT.saveAs=async()=>{G.id='c'+Date.now().toString(36);await saveGame('slot baru'
 ACT.quit=async()=>{await saveGame();G=null;UI.screen='start';UI.f={};render()};
 
 /* ----- lanjutkan ----- */
-ACT.continue=async()=>{if(UI.busy)return;if(G.showSummary)return ACT.nextSeason();if(!G.jobless&&myFixture())return go('prematch');await runDay()};
+ACT.continue=async()=>{if(UI.busy)return;if(G.showSummary)return ACT.nextSeason();if(!G.jobless&&myFixture())return go('tactics');await runDay()};
 async function runDay(userMatch){UI.busy=true;render();try{const unreadBefore=G.nid;await advanceDay(userMatch);
   if(G.jobless&&!G.offers.length)G.offers=jobOffers(3);if(G.nid>unreadBefore&&!userMatch){const m=G.inbox[0];toast(`${m.from}: ${m.subject}`)}
  }catch(e){console.error(e);toast('Terjadi kesalahan: '+e.message)}UI.busy=false;await saveGame(userMatch?'pertandingan':'');render()}
@@ -1293,7 +1293,7 @@ SCREENS.prematch=()=>{const f=myFixture();if(!f)return SCREENS.home();const c=my
  <div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-act="live">▶ Tonton langsung</button><button class="gold" data-act="instant">Hasil instan</button><button data-act="go" data-id="tactics">Ubah taktik</button></div></div>
  <div class="grid"><div class="card"><h2>XI Anda — ${T.formation}</h2>${list(s.xi.map(id=>G.players[id]),T.formation)}</div><div class="card"><h2>Perkiraan XI ${esc(opp.name)} — ${oppCfg.formation}</h2><p class="small mu">Manajer: ${esc(opp.mgr)} · ${PHIL[opp.phil][0]} · ${MENTALITY[oppCfg.tactic.mentality]}</p>${list(oppCfg.xi,oppCfg.formation)}</div></div>`};
 ACT.instant=async()=>{const f=myFixture();if(!f)return;const m=createMatch(f,false,true);m.teams.forEach(t=>t.auto=true);m.run();await runDay(m);go('analysis',{i:0})};
-ACT.live=()=>{const f=myFixture();if(f)startLive(f)};
+ACT.live=()=>{if(UI.busy||(LIVE.m&&!LIVE.done&&UI.screen==='match'))return;const f=myFixture();if(f)startLive(f)};
 
 /* ----- event global ----- */
 const CHANGE={f:(k,v)=>{UI.f[k]=v;if(UI.screen==='transfers')UI.f.page=1;if(UI.screen!=='new'||k!=='name')render()},
@@ -1411,8 +1411,9 @@ async function finishLive(){const L=LIVE;if(L.done)return;L.done=true;const [h,a
  L.tab='stats';syncTabs();panel();document.querySelectorAll('#lpause,.lsp,[data-act=linstant]').forEach(b=>b.disabled=true);
  /* hasil diterapkan ke dunia game sekali saja */
  L.saving=advanceDay(L.m).then(()=>{if(G.jobless&&!G.offers.length)G.offers=jobOffers(3);return saveGame('pertandingan')});await L.saving;
- $('.match').insertAdjacentHTML('beforeend','<button class="pri" style="width:100%;margin-top:8px" data-act="lexit">Lihat laporan pertandingan ▶</button>')}
-ACT.lexit=()=>{cancelAnimationFrame(LIVE.raf);UI.screen='home';if(G.showSummary)go('summary');else go('analysis',{i:0})};
+ $('.match').insertAdjacentHTML('beforeend','<button class="pri" style="width:100%;margin-top:8px" data-act="lexit">Continue ▶</button><button style="width:100%;margin-top:8px" data-act="lreport">Lihat laporan pertandingan</button>')}
+ACT.lexit=()=>{cancelAnimationFrame(LIVE.raf);LIVE.queue=[];UI.screen='home';go(G.showSummary?'summary':'home')};
+ACT.lreport=()=>{cancelAnimationFrame(LIVE.raf);UI.screen='home';go('analysis',{i:0})};
 
 window.addEventListener('beforeunload',e=>{if(G&&(UI.busy||(UI.screen==='match'&&!LIVE.done))){e.preventDefault();e.returnValue=''}});
 /* jarak status bar: sebagian pembungkus aplikasi Android menggambar di bawahnya */
@@ -1546,7 +1547,7 @@ function today(){if(G.off==null||G.offY!==G.year){G.off=G.day?slotOff(G.day):-4;
 const matchToday=()=>today()>=slotOff(G.day);
 const dateOff=(o,opt)=>new Date(Date.UTC(G.year,7,16+o)).toLocaleDateString('id-ID',Object.assign({timeZone:'UTC'},opt||{day:'numeric',month:'short',year:'numeric'}));
 const todayStr=()=>dateOff(today(),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-const contLabel=()=>G.jobless?'Tunggu sepekan ▶':!matchToday()?'Hari berikutnya ▶':myFixture()?'Ke pertandingan ▶':'Lanjutkan ▶';
+const contLabel=()=>G.jobless?'Tunggu sepekan ▶':!matchToday()?'Hari berikutnya ▶':myFixture()?'Match Preparation ▶':'Lanjutkan ▶';
 news=function(title,body,kind){G.news.unshift({date:G.cal&&G.cal.length?dateOff(today()):'',title,body,kind});if(G.news.length>60)G.news.length=60};
 mail=function(from,subject,body,action){G.inbox.unshift({id:++G.nid,date:G.cal&&G.cal.length?dateOff(today()):'',from,subject,body,read:false,action});if(G.inbox.length>80)G.inbox.length=80};
 const nextMine=()=>G.jobless?null:nextMyFixtures(1)[0];
@@ -1574,7 +1575,7 @@ function dayEvents(){const c=myClub(),o=today(),plan=dayPlan(o),r=G.r;
 function stepDay(){today();G.off++;if(!matchToday())dayEvents();else{flushRec(1);const n=nextMine();if(n&&G.preDone!==G.year+'|'+G.day&&!G.press){G.preDone=G.year+'|'+G.day;G.press=pressFor('pre',G.clubs[n.m.h===G.userClub?n.m.a:n.m.h])}}}
 ACT.continue=async()=>{if(UI.busy)return;if(G.showSummary)return ACT.nextSeason();
  if(!G.jobless&&!matchToday()){const id=G.nid;stepDay();if(G.nid>id){const x=G.inbox[0];toast(`${x.from}: ${x.subject}`)}render();return saveGame('hari')}
- if(!G.jobless&&myFixture())return go('prematch');await runDay()};
+ if(!G.jobless&&myFixture())return go('tactics');await runDay()};
 ACT.toMatch=async()=>{if(UI.busy||G.jobless)return;const id=G.nid;let n=0;while(!matchToday()&&n++<60){stepDay();if(G.inbox.some(m=>m.id>id&&m.action))break}render();await saveGame('hari');if(G.nid>id)toast(`${G.nid-id} pesan baru di Kotak Masuk.`)};
 function windowDates(){const out=[];let prev=null;G.cal.forEach((s,d)=>{let r=1;for(let i=d;i>=0;i--)if(G.cal[i].t==='L'){r=G.cal[i].r;break}const w=r<=4?'musim panas':(r>=20&&r<=23)?'musim dingin':null;if(w!==prev){if(w)out.push([slotOff(d),`🔓 Bursa transfer ${w} dibuka`]);if(prev)out.push([slotOff(d)-1,`⏰ Batas akhir transfer & registrasi ${prev}`]);prev=w}});return out}
 SCREENS.calendar=()=>{if(G.jobless)return'<div class="card">Anda sedang tanpa klub.</div>';const t=today(),fx={};for(const f of nextMyFixtures(14))fx[slotOff(f.day)]=f;const win=windowDates();
@@ -1730,6 +1731,70 @@ function animate2d(L,dt){const step=Math.min(.05,dt*L.speed/1000);L.clk=(L.clk||
  const sh=$('#lshadow'),ring=$('#lring');if(sh){sh.setAttribute('cx',x.toFixed(2));sh.setAttribute('cy',(y+.9).toFixed(2))}
  if(ring){ring.style.display=c?'':'none';if(c){ring.setAttribute('cx',c.x.toFixed(2));ring.setAttribute('cy',c.y.toFixed(2))}}
  L.ballNow={x,y}}
+
+/* ===== Reset filter transfer ===== */
+ACT.fReset=()=>{UI.f={screen:'transfers',tab:'search'};render()};
+/* ===== Match Preparation ===== */
+const tacticsPrep=SCREENS.tactics;
+SCREENS.tactics=()=>{const h=tacticsPrep(),f=!G.jobless&&matchToday()&&myFixture();if(!f)return h;
+ return `<div class="card"><h2>Match Preparation</h2><p>${esc(f.label)}<br><b>${esc(clubName(f.m.h))} vs ${esc(clubName(f.m.a))}</b></p><button class="pri" data-act="live" style="width:100%">Start Match ▶</button><button data-act="prepInfo" style="width:100%;margin-top:8px">Info lawan & persiapan lain</button></div>`+h};
+ACT.prepInfo=()=>go('prematch');
+/* ===== Taktik saat laga: lapangan yang sama, seret atau ketuk ===== */
+function livePick(a,b){const L=LIVE,m=L.m,T=m.teams[L.side];const on=id=>T.on.some(p=>p.p.id===id);
+ if(a===b){L.sel=L.sel===a?null:a;return panel()}
+ if(on(a)&&on(b))m.swapSlots(T,a,b);
+ else if(on(a)!==on(b)){const out=on(a)?a:b,inn=on(a)?b:a;m.frames=[];if(m.substitute(T,out,inn)){L.queue.push(...m.frames);toast('Pergantian dilakukan.')}else toast('Pergantian tidak bisa dilakukan.')}
+ else{L.sel=b;return panel()}
+ L.sel=null;L.subOut='';panel()}
+const panelLive=panel;
+panel=function(){const L=LIVE,el=$('#lpanel');if(!el||L.done||(L.tab!=='tac'&&L.tab!=='sub'))return panelLive();
+ const T=L.m.teams[L.side],slots=FORMATIONS[T.formation];if(T.pendingInjury)L.sel=T.pendingInjury;
+ const dot=p=>{const s=slots[p.slot];if(!s)return'';return`<g data-lp="${p.p.id}" transform="translate(${6+s.y*.56} ${93-s.x*1.06})" style="touch-action:none;cursor:grab"><circle r="4.8" fill="${L.sel===p.p.id?'#e8b64c':L.cols[L.side]}" stroke="#fff" stroke-width=".6"/><text y="1.4" font-size="4" text-anchor="middle" fill="#fff" stroke="#000" stroke-width=".6" paint-order="stroke">${p.p.num}</text><text y="8" font-size="2.9" text-anchor="middle" fill="#fff" stroke="#000" stroke-width=".6" paint-order="stroke">${esc(p.p.d)} ${Math.round(p.energy)}</text></g>`};
+ el.innerHTML=`<p class="small mu">Seret atau ketuk dua pemain untuk bertukar posisi atau mengganti. Pergantian ${T.subs}/5.</p><svg viewBox="0 0 68 102" style="width:100%;max-width:420px;display:block;margin:auto;background:#0d5c3a;border-radius:10px"><g fill="none" stroke="#ffffff66" stroke-width=".35"><rect x="2" y="2" width="64" height="96"/><line x1="2" y1="50" x2="66" y2="50"/><circle cx="34" cy="50" r="8"/></g>${T.on.map(dot).join('')}</svg><div class="bench">${T.bench.filter(b=>!b.used).map(b=>`<button data-lp="${b.p.id}" class="${L.sel===b.p.id?'on':''}" style="touch-action:none">${esc(b.p.d)} · ${b.p.pos} ${b.p.o}</button>`).join('')}</div><label class="f">Formasi<select data-ch="live" data-k="formation">${Object.keys(FORMATIONS).map(x=>opt(x,x,T.formation)).join('')}</select></label>${Object.entries(TAC_OPTS).map(([k,[l,o]])=>`<label class="f">${l}<select data-ch="live" data-k="${k}">${o.map((x,i)=>opt(i,x,T.tactic[k])).join('')}</select></label>`).join('')}`};
+let lpFrom=null;
+const lpAt=(x,y)=>document.elementFromPoint(x,y)?.closest('[data-lp]')?.getAttribute('data-lp');
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('[data-lp]');lpFrom=t?t.getAttribute('data-lp'):null});
+document.addEventListener('pointerup',e=>{const a=lpFrom;lpFrom=null;if(!a||!LIVE.m||LIVE.done)return;const b=lpAt(e.clientX,e.clientY);if(!b)return;if(a!==b)livePick(a,b);else if(LIVE.sel&&LIVE.sel!==a)livePick(LIVE.sel,a);else livePick(a,a)});
+document.addEventListener('pointercancel',()=>lpFrom=null);
+
+/* ===== Mode tonton: penuh, peluang penting, hasil ===== */
+const VIEWS={full:'Tonton penuh',hl:'Peluang penting',res:'Langsung hasil'},KEYF=new Set([...BIG,'shot','save','miss','post','block']);
+ACT.view=v=>{pref('view',v);render()};
+const prepView=SCREENS.tactics;
+SCREENS.tactics=()=>{const h=prepView();if(G.jobless||!matchToday()||!myFixture())return h;return `<div class="card"><h2>Cara menonton</h2>${Object.entries(VIEWS).map(([k,l])=>`<button data-act="view" data-id="${k}" class="${(pref('view')||'full')===k?'pri':''}">${l}</button> `).join('')}</div>`+h};
+const frameView=applyFrame;
+applyFrame=function(fr){frameView(fr);if(pref('view')==='hl'&&!KEYF.has(fr.type)){LIVE.wait=20;LIVE.dur=16}};
+const startView=startLive;
+startLive=function(f){startView(f);if(pref('view')==='res')ACT.linstant()};
+/* ===== Ruang ganti ===== */
+function roomTick(){G.req=(G.req||[]).filter(q=>G.players[q.id]?.club===G.userClub);const now=G.day;
+ for(const q of G.req.filter(q=>q.promise)){const p=G.players[q.id];if(p.lastDay>=q.from&&p.lastDay<=now){news(`${p.d} puas`,'Janji menit bermain ditepati.','direksi');G.req.splice(G.req.indexOf(q),1)}else if(now-q.from>=15||now<q.from){p.mor=clamp(p.mor-15,20,100);mail(p.d,'Janji tidak ditepati','Saya tidak kunjung dimainkan.');G.req.splice(G.req.indexOf(q),1)}}
+ if(G.jobless||now<10||G.req.length>=3||G.r()>.25)return;const sq=seniorSquad(G.userClub),top=[...sq].sort((a,b)=>b.o-a.o).slice(0,18),free=p=>!G.req.some(q=>q.id===p.id||q.id2===p.id);
+ const idle=top.find(p=>free(p)&&!p.listed&&now-(p.lastDay>now?0:p.lastDay||0)>=10);const sad=sq.filter(p=>free(p)&&p.mor<55);
+ if(idle)G.req.push({id:idle.id,type:'main'});else if(sad.length>1)G.req.push({id:sad[0].id,id2:sad[1].id,type:'konflik'});else return;
+ mail('Ruang ganti','Perlu perhatian Anda','Buka menu Ruang Ganti untuk menanggapi.')}
+const slotRoom=endSlot;endSlot=function(){const r=slotRoom();roomTick();return r};
+ACT.room=async v=>{const [i,c]=v.split(':'),q=G.req[+i],p=G.players[q.id],mor=(x,n)=>x.mor=clamp(x.mor+n,20,100);
+ if(q.type==='konflik'){const b=G.players[q.id2];if(c==='a'){const ok=G.r()<.7;mor(p,ok?8:-4);mor(b,ok?8:-4);toast(ok?'Keduanya berdamai.':'Mediasi gagal.')}else{mor(p,10);mor(b,-10);toast(`Anda membela ${p.d}.`)}G.req.splice(+i,1)}
+ else if(c==='a'){mor(p,8);q.promise=true;q.from=G.day;toast('Mainkan dia dalam 15 jadwal ke depan.')}
+ else{if(c==='c'){p.listed=true;mor(p,3)}else mor(p,-8);G.req.splice(+i,1)}render();await saveGame('auto')};
+SCREENS.room=()=>{const b=(i,c,l)=>`<button data-act="room" data-id="${i}:${c}">${l}</button> `;const l=(G.req||[]).map((q,i)=>{const p=G.players[q.id];if(!p)return'';
+ if(q.type==='konflik'){const x=G.players[q.id2];return x?`<div class="card"><h2>Konflik</h2><p>${esc(p.d)} dan ${esc(x.d)} berselisih.</p>${b(i,'a','Mediasi')}${b(i,'b','Bela '+esc(p.d))}</div>`:''}
+ return `<div class="card"><h2>${esc(p.d)}</h2><p>${q.promise?'Menunggu janji menit bermain.':'“Saya ingin lebih sering bermain.”'}</p>${q.promise?'':b(i,'a','Janjikan main')+b(i,'b','Tolak')+b(i,'c','Masukkan daftar jual')}</div>`}).join('');return '<h1>Ruang Ganti</h1>'+(l||'<div class="card">Suasana tenang.</div>')};
+/* ===== Tim nasional ===== */
+const ntPool=c=>Object.values(G.players).filter(p=>p.nat===c&&!p.youth).sort((a,b)=>b.o-a.o);
+const ntList=()=>Object.keys(NATS).filter(c=>{const l=ntPool(c);return l.length>=18&&l.some(p=>p.pos==='GK')});
+function ntCfg(c,style){const pool=ntPool(c).filter(p=>!p.injury),F='4-3-3',used=new Set(),xi=FORMATIONS[F].map(s=>{const p=pool.filter(p=>!used.has(p.id)).sort((a,b)=>b.o*posFit(b,s.pos)-a.o*posFit(a,s.pos))[0];used.add(p.id);return p});
+ const t=defaultTactic(5);applyStyle(t,style);return{clubId:'nt'+c,name:NATS[c],short:c,colors:[c===G.nt?.code?'#dc2626':'#1d4ed8','#ffffff'],rep:Math.round(avg(xi.map(p=>p.o))),formation:F,tactic:t,roles:FORMATIONS[F].map(s=>DEFAULT_ROLE[s.pos]),xi,bench:pool.filter(p=>!used.has(p.id)).slice(0,9),boost:1,auto:true}}
+const resNT=applyResult;applyResult=function(f,m){resNT(f,m);if(G.nt&&(f.m.h===G.userClub||f.m.a===G.userClub)&&++G.nt.n%8===0){G.nt.due=true;mail('Federasi','Jeda internasional','Tim nasional menunggu Anda di menu Tim Nasional.')}};
+ACT.ntTake=async c=>{G.nt={code:c,n:0,due:true,w:0,d:0,l:0,log:[]};render();await saveGame('auto')};
+ACT.ntPlay=async st=>{const n=G.nt;if(!n?.due)return;const opp=G.r.pick(ntList().filter(c=>c!==n.code)),m=new Match({home:ntCfg(n.code,+st),away:ntCfg(opp,5),seed:hashStr(`${G.seed}|${G.year}|${G.day}|nt${n.w+n.d+n.l}`),comp:'int',knockout:false,neutral:true,record:false});m.run();
+ const [h,a]=m.teams;n[h.score>a.score?'w':h.score<a.score?'l':'d']++;n.due=false;G.manager.rep=clamp(G.manager.rep+(h.score>a.score?1:h.score<a.score?-1:0),1,99);n.log.unshift(`${NATS[n.code]} ${h.score} - ${a.score} ${NATS[opp]}`);n.log.length=Math.min(n.log.length,20);
+ for(const p of ntPool(n.code).slice(0,20))if(p.club===G.userClub)p.mor=clamp(p.mor+3,20,100);toast(n.log[0]);render();await saveGame('auto')};
+ACT.ntQuit=async()=>{G.nt=null;render();await saveGame('auto')};
+SCREENS.nt=()=>{const n=G.nt;if(!n)return `<h1>Tim Nasional</h1><div class="card">${G.manager.rep<40?'Reputasi manajer minimal 40 untuk melatih timnas.':ntList().map(c=>`<button data-act="ntTake" data-id="${c}">${NATS[c]}</button> `).join('')}</div>`;
+ return `<h1>Timnas ${NATS[n.code]}</h1><div class="card"><p>Menang ${n.w} · Seri ${n.d} · Kalah ${n.l}</p>${n.due?'<p>Pilih gaya untuk mainkan laga:</p>'+STYLES.map((x,i)=>`<button data-act="ntPlay" data-id="${i}">${x}</button> `).join(''):'<p class="mu">Jeda internasional berikutnya datang setelah beberapa laga klub.</p>'}<button data-act="ntQuit">Mundur dari timnas</button></div><div class="card"><h2>Skuad terbaik</h2>${ntCfg(n.code,5).xi.map(p=>`<p>${p.pos} ${esc(p.d)} · ${p.o}</p>`).join('')}</div><div class="card"><h2>Hasil</h2>${n.log.map(x=>`<p>${x}</p>`).join('')}</div>`};
+NAV[2][1].push(['room','Ruang Ganti'],['nt','Tim Nasional']);
 </script>
 </body>
 </html>
