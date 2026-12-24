@@ -1,6 +1,5 @@
 {
   "appId": "com.touchline.game",
   "appName": "Touchline",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "webDir": "www"
 }

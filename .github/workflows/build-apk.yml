@@ -21,7 +21,6 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init Touchline com.touchline.game --web-dir=.
           npx cap add android
           npx cap sync android
 
