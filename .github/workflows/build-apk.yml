@@ -23,7 +23,14 @@ jobs:
       - name: Install Capacitor
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init Touchline com.hizkia.touchline --web-dir .
+          npx cap init Touchline com.hizkia.touchline --web-dir www
+
+      - name: Prepare Web Assets
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp manifest.webmanifest sw.js www/ 2>/dev/null || true
+          cp *.png www/ 2>/dev/null || true
 
       - name: Add Android
         run: npx cap add android
