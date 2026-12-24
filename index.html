@@ -82,6 +82,9 @@ label.f{display:block;font-size:11px;color:var(--mu);margin-bottom:8px}label.f>*
  main{padding:10px 10px 80px}.bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;height:58px;background:#0a101d;border-top:1px solid var(--line);z-index:31}
  .bottom button{background:none;border:0;border-radius:0;font-size:11px;color:var(--mu);padding:2px}.bottom button.on{color:var(--em);box-shadow:inset 0 2px var(--em);background:none}
  .mgrid{grid-template-columns:minmax(0,1fr)}.match .pitch{max-width:min(100%,37vh)}.comm{height:150px}.top{padding:6px 10px}.hide-m{display:none}.score{font-size:26px}}
+
+:root{--sat:env(safe-area-inset-top,0px)}
+.top{padding-top:calc(var(--sat) + 8px)!important}.match,.splash{padding-top:calc(var(--sat) + 8px)!important}.side.open{padding-top:var(--sat)!important}
 </style>
 </head>
 <body>
@@ -201,6 +204,15 @@ FRA:[
 ['met|FC Metz|FCM|#6e0f2e|#ffffff|57|Saint-Symphorien|30000',`Jonathan Fischer,GK,23,DEN,73,79,1;Pape Sy,GK,22,SEN,66,74,61;Sadibou Sané,CB,21,SEN,73,82,38;Jean-Philippe Gbamin,CB/DM,29,CIV,71,71,5;Urie-Michel Mboula,CB,26,GAB,69,71,15;Terry Yegbe,CB,24,GHA,70,74,2;Koffi Kouao,RB,27,CIV,70,71,39;Maxime Colin,RB,33,FRA,69,69,8;Fodé Ballo-Touré,LB,28,SEN,70,70,97;Boubacar Traoré,DM,24,MLI,70,74,27;Benjamin Stambouli,DM,35,FRA,69,69,21;Jessy Deminguet,CM,27,FRA,72,72,20;Alpha Touré,CM,20,SEN,69,80,12;Gauthier Hein,AM/RW,29,FRA,75,75,7;Giorgi Tsitaishvili,LW,24,GEO,71,75,9;Cheikh Sabaly,LW,26,SEN,72,73,14;Habib Diallo,ST,30,SEN,73,73,30;Ibou Sané,ST,20,SEN,68,80,19;Lucas Michal,AM,20,FRA,68,79,10;Joel Asoro,ST,26,SWE,68,69,99`],
 ['pfc|Paris FC|PFC|#0b1f4d|#8fd3f4|64|Stade Jean-Bouin|19900',`Obed Nkambadio,GK,22,FRA,73,81,1;Kevin Trapp,GK,35,GER,78,78,35;Otávio,CB,23,BRA,74,81,4;Thibault De Smet,LB,27,BEL,72,73,28;Timothée Kolodziejczak,CB,33,FRA,70,70,5;Moustapha Mbow,CB,25,SEN,70,73,15;Nhoa Sangui,LB,19,FRA,70,82,19;Hamari Traoré,RB,33,MLI,75,75,14;Jonathan Ikoné,RW,27,FRA,76,76,7;Maxime Lopez,CM,27,FRA,76,77,21;Vincent Marchetti,CM,28,FRA,71,71,4;Adama Camara,DM,29,FRA,71,71,17;Ilan Kebbal,AM/RW,27,ALG,77,78,10;Moses Simon,LW,30,NGA,78,78,27;Alimami Gory,LW,29,MLI,70,70,23;Lohann Doucet,AM,22,FRA,69,75,8;Jean-Philippe Krasso,ST,28,CIV,73,73,11;Willem Geubbels,ST,23,FRA,75,80,9;Nouha Dicko,ST,33,MLI,66,66,12`]
 ]};
+
+/* Transfer besar musim panas 2026 (dari laporan media; belum lengkap dan belum diverifikasi) */
+const MOVES=`Malick Fofana>sun;Chema Andrés>bha;Iliman Ndiaye>mci;Enzo Fernández>mci;Beto>fio;Matias Fernandez-Pardo>new;Ibrahim Mbaye>avl;Bradley Barcola>liv;Daniel Muñoz>nfo;Ollie Watkins>x;Nicolas Jackson>avl;Exequiel Palacios>x;El Hadji Malick Diouf>bre;Leon Goretzka>avl;Liam Delap>nfo;Nico González>new;Ayyoub Bouaddi>mci;Carlos Baleba>mun;Savinho>tot;Curtis Jones>int;Ezri Konsa>ars;Tijjani Reijnders>x;Matteo Ruggeri>avl;Zion Suzuki>avl;Rodri>bar;Julio Enciso>x;Djed Spence>int;Cristian Romero>atm;Brennan Johnson>eve;Dwight McNeil>cry;Trevoh Chalobah>com;Bruno Guimarães>ars;James Trafford>lee;Maxence Lacroix>che;Morgan Rogers>che;João Gomes>avl;Johan Manzambi>avl;Leandro Trossard>x;Youri Tielemans>mun;Andrey Santos>mun;Harry Wilson>lee;Sandro Tonali>tot;Elliot Anderson>mci;Mateus Fernandes>tot;Marco Palestra>che;Pascal Struijk>bha;Piero Hincapié>ars;Víctor Muñoz>liv;Jan Paul van Hecke>tot;Marc Cucurella>rma;Marcos Senesi>tot;Andy Robertson>tot;Anthony Gordon>bar;Luka Vušković>bha;Mamadou Sangaré>bre;Valentín Barco>che;Tyrique George>eve;
+Yan Diomande>rma;Lee Kang-in>atm;Alejandro Grimaldo>atm;Karim Adeyemi>bar;Gabriel Jesus>bar;Jonathan David>atm;Youssouf Fofana>sev;José María Giménez>x;Harvey Elliott>val;Bernardo Silva>rma;Ibrahima Konaté>rma;Denzel Dumfries>rma;Fran García>bet;Martín Satriano>get;Ferran Torres>psg;Ansu Fati>asm;Antoine Griezmann>x;Robert Lewandowski>x;Casemiro>x;Mohamed Salah>x;Gabriel Martinelli>x;Ronald Araújo>liv;Gonzalo García>ful;Franco Mastantuono>fio;
+Gonçalo Ramos>mil;Diego Moreira>mil;Rasmus Højlund>nap;Loïs Openda>lyo;Rafael Leão>x;Santiago Castro>rom;Miguel Gutiérrez>lev04;Donyell Malen>rom;Jhon Lucumí>juv;Randal Kolo Muani>juv;John Stones>int;Nahuel Molina>rom;Leonardo Balerdi>rom;Guglielmo Vicario>juv;Zeki Çelik>juv;Nick Woltemade>juv;Davide Frattesi>laz;Albert Guðmundsson>laz;Andrea Pinamonti>laz;Mario Gila>mil;Omari Hutchinson>mil;Moise Kean>com;Rolando Mandragora>tor;Manuel Akanji>int;Marten de Roon>rom;Konstantinos Koulierakis>rom;Daniel Maldini>cag;
+Nathaniel Brown>bay;João Palhinha>x;Julian Brandt>x;Niklas Süle>x;Maxime Estève>rbl;Christopher Nkunku>rbl;Rocco Reitz>rbl;Xaver Schlager>nfo;Conrad Harder>str;Facundo Medina>lev04;Afonso Moreira>lev04;Guéla Doué>lev04;Ellyes Skhiri>koe;Bazoumana Touré>new;
+Maghnes Akliouche>psg;Lucas Digne>psg;Jean-Clair Todibo>len;Breel Embolo>x;Seko Fofana>x;Mason Greenwood>x;Gerónimo Rulli>mci;Pierre-Emerick Aubameyang>x`;
+/* pemain baru dari luar lima liga: nama,posisi,usia(2025/26),negara,ovr,pot,klub */
+const NEWCOMERS=`Quinten Timber,CM,24,NED,82,85,cry;Geovany Quenda,RW/LW,18,POR,78,89,che;João Cancelo,RB/LB,31,POR,83,83,bar;Kerim Alajbegović,LW/AM,18,BIH,75,87,juv;Rodrigo Mora,AM,18,POR,77,89,rom;Ismael Saibari,AM/CM,24,MAR,82,86,bay;Konstantinos Karetsas,AM/RW,17,GRE,77,89,bvb;Joey Veerman,CM,27,NED,81,82,bvb;Moussa Diaby,RW/LW,26,FRA,81,82,lev04;Mika Godts,LW,20,BEL,78,86,psg;Ayase Ueda,ST,27,JPN,79,80,lil;Aladji Bamba,DM/CM,19,CIV,72,84,new;Morten Hjulmand,DM/CM,26,DEN,83,86,atm;Christos Tzolis,LW/RW,23,GRE,80,85,ars;Ousmane Diomande,CB,21,CIV,80,88,nfo;Antonio Silva,CB,21,POR,79,86,bou;Allan Elias,CM,21,BRA,75,83,mci;Kauã Prates,LB,17,BRA,66,83,bvb;Giannis Konstantelias,AM/CM,22,GRE,79,86,bvb;Aleksandar Stanković,DM/CM,20,SRB,77,86,int`;
 
 /* ===== CORE: util, RNG, atribut, pembuatan dunia ===== */
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -577,19 +589,27 @@ const myClub=()=>G.clubs[G.userClub];
 const fmtM=v=>{const s=v<0?'-':'';v=Math.abs(v);return s+'€'+(v>=1e9?(v/1e9).toFixed(2)+'M':v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+' jt':v>=1e3?Math.round(v/1e3)+' rb':Math.round(v))};
 const seasonName=()=>`${G.year}/${String(G.year+1).slice(2)}`;
 
-function createWorld(seed){const g={v:VERSION,seed,year:2025,pid:0,clubs:{},players:{},day:0,cal:[],comps:{},news:[],inbox:[],seasonHistory:[],nid:0,reports:[],transfers:[]};
- G=g;G_year=2026;g.r=RNG(seed^0x5151);let id=0,mi=0;
+function createWorld(seed){const g={v:VERSION,seed,year:2026,pid:0,clubs:{},players:{},day:0,cal:[],comps:{},news:[],inbox:[],seasonHistory:[],nid:0,reports:[],transfers:[]};
+ G=g;G_year=2027;g.r=RNG(seed^0x5151);let id=0,mi=0;
  for(const L in DB){DB[L].forEach(([h,s],rank)=>{const [cid,name,short,c1,c2,rep,stadium,cap]=h.split('|');
    const phil=Object.keys(PHIL)[hashStr(cid)%6];
    g.clubs[cid]={id:cid,name,short,colors:[c1,c2],rep:+rep,league:L,stadium,cap:+cap,squad:[],seed0:rank,phil,mgr:MGR_NAMES[(mi++)%MGR_NAMES.length],balance:0,tb:0,wb:0,fin:{},history:[]};
    s.split(';').forEach((x,i)=>{const [n,ps,age,nat,o,pot,num]=x.split(',');const [pos,...alt]=ps.split('/');const p=newPlayer(g,{id:'p'+(++id),n,pos,alt,age:+age,nat,o:+o,pot:+pot,num:+num,club:cid});g.players[p.id]=p;g.clubs[cid].squad.push(p.id)})})}
+ const unmatched=applyMoves(g);g.unmatched=unmatched.length;
  /* pemain di luar lima liga */
- g.clubs.ext={id:'ext',name:'Galatasaray (luar 5 liga)',short:'GAL',colors:['#a90432','#fdb912'],rep:78,league:null,stadium:'RAMS Park',cap:53000,squad:[],phil:'bal',mgr:'-',balance:1e8,tb:0,wb:1e7,fin:{},history:[]};
- const os=newPlayer(g,{id:'p'+(++id),n:'Victor Osimhen',pos:'ST',age:26,nat:'NGA',o:87,pot:88,num:45,club:'ext'});g.players[os.id]=os;g.clubs.ext.squad.push(os.id);
+ g.clubs.ext={id:'ext',name:'Klub luar 5 liga',short:'LUAR',colors:['#a90432','#fdb912'],rep:78,league:null,stadium:'RAMS Park',cap:53000,squad:[],phil:'bal',mgr:'-',balance:1e8,tb:0,wb:1e7,fin:{},history:[]};g.clubs.ext.squad=g.extSquad;delete g.extSquad;
+ const os=newPlayer(g,{id:'p'+(++id),n:'Victor Osimhen',pos:'ST',age:27,nat:'NGA',o:87,pot:88,num:45,club:'ext'});g.players[os.id]=os;g.clubs.ext.squad.push(os.id);
  for(const c of Object.values(g.clubs)){if(!c.league)continue;assignNumbers(c.id);
   let n=seniorSquad(c.id).length;while(n<20){const p=makeYouth(g,c.id,c.rep,c.league);p.youth=false;p.age=g.r.int(18,21);p.o=clamp(p.o+6,50,72);p.a=makeAttrs(p.pos,p.o,p.age,g.r);p.pot=Math.max(p.pot,p.o+4);p.val=calcValue(p);p.wage=marketWage(p);c.squad.push(p.id);n++}
   assignNumbers(c.id);initFinance(c)}
  return g}
+/* terapkan transfer 2026 dan tambah usia satu tahun */
+function applyMoves(g){const byName={},miss=[];for(const p of Object.values(g.players)){(byName[p.n]=byName[p.n]||[]).push(p);p.age++}
+ const to=(p,dest)=>{const old=g.clubs[p.club];if(old)old.squad=old.squad.filter(i=>i!==p.id);p.club=dest;p.joined=2026;p.num=0;g.clubs[dest].squad.push(p.id)};
+ g.clubs.ext={id:'ext',squad:[]};const moved=[];
+ for(const m of MOVES.split(';')){const [n,d]=m.trim().split('>');const p=(byName[n]||[]).sort((a,b)=>b.o-a.o)[0];if(!p){miss.push(n);continue}const dest=d==='x'?'ext':d;if(p.club!==dest){to(p,dest);moved.push(p)}}
+ for(const x of NEWCOMERS.split(';')){const [n,ps,age,nat,o,pot,club]=x.split(',');if(byName[n])continue;const [pos,...alt]=ps.split('/');const p=newPlayer(g,{id:'t'+hashStr(n),n,pos,alt,age:+age+1,nat,o:+o,pot:+pot,num:0,club});p.joined=2026;g.players[p.id]=p;g.clubs[club].squad.push(p.id)}
+ g.extSquad=g.clubs.ext.squad;return miss}
 function assignNumbers(cid){const used=new Set();const list=clubPlayers(cid).sort((a,b)=>b.o-a.o);for(const p of list){if(p.num&&!used.has(p.num))used.add(p.num);else p.num=0}let n=2;for(const p of list)if(!p.num){while(used.has(n))n++;p.num=n;used.add(n)}}
 function wageBill(cid){return sum(clubPlayers(cid).map(p=>p.loan&&p.loan.from===cid?0:p.wage))}
 function initFinance(c){const x=clamp((c.rep-50)/45,0,1);c.tb=Math.round((6e6+x*x*160e6)/5e5)*5e5;c.wb=Math.round(wageBill(c.id)*1.15/1000)*1000;c.balance=Math.round(c.tb*1.4+1e7);c.fin=newFin()}
@@ -1003,7 +1023,7 @@ ACT.go=id=>go(id);ACT.menu=()=>{UI.menu=!UI.menu;render()};
 const SCREENS={};
 SCREENS.start=()=>`<div class="splash"><div class="title"><b>TOUCHLINE</b><span>ULTIMATE FOOTBALL MANAGER</span></div>
 <div class="card"><div class="row" style="flex-direction:column;align-items:stretch"><button class="pri" data-act="newScreen">Karier baru</button><button data-act="loadScreen">Muat karier</button><button data-act="importBtn">Impor save (JSON)</button></div></div>
-<p class="small mu center">Data klub dan pemain 2025/26 disusun dari pengetahuan model AI dan belum diverifikasi. Rating, potensi, nilai, gaji, tinggi badan, dan sebagian nomor punggung adalah perkiraan untuk permainan. Tidak berafiliasi dengan klub, liga, atau pemain mana pun.</p></div>`;
+<p class="small mu center">Skuad dasar 2025/26 ditambah transfer besar musim panas 2026 (belum lengkap; komposisi liga masih 2025/26). Disusun dari pengetahuan model AI dan belum diverifikasi. Rating, potensi, nilai, gaji, tinggi badan, dan sebagian nomor punggung adalah perkiraan untuk permainan. Tidak berafiliasi dengan klub, liga, atau pemain mana pun.</p></div>`;
 ACT.newScreen=()=>{UI.f={name:'',nat:'IDN',style:'bal',rep:45,diff:'normal',league:'ENG',club:''};UI.screen='new';render()};
 SCREENS.new=()=>{const f=UI.f;const clubs=DB[f.league].map(([h])=>h.split('|'));
  return `<div class="splash"><div class="row between"><h1>Karier baru</h1><button data-act="home0">Kembali</button></div><div class="card"><h2>Profil manajer</h2>
@@ -1233,8 +1253,9 @@ ACT.nextSeason=()=>{G.showSummary=false;go('home');saveGame('musim baru')};
 SCREENS.history=()=>`<h1>Riwayat karier</h1><div class="card">${table(['Musim','Klub','Catatan'],G.manager.history.slice().reverse().map(h=>`<tr><td>${h.season}</td><td>${esc(h.club)}</td><td>${esc(h.note)}</td></tr>`))}</div>${G.seasonHistory.slice().reverse().map(h=>`<details class="card"><summary><b>Musim ${h.season}</b></summary>${summaryHtml(h)}</details>`).join('')}`;
 SCREENS.settings=()=>`<h1>Pengaturan</h1><div class="card"><h2>Simpan & cadangan</h2><div class="row"><button class="pri" data-act="save">Simpan sekarang</button><button data-act="saveAs">Simpan ke slot baru</button><button data-act="exportNow">Ekspor JSON</button><button data-act="importBtn">Impor JSON</button></div><p class="small mu" style="margin-top:8px">Autosave berjalan setelah pertandingan, transfer, kontrak, dan pergantian musim. Ekspor berkala: data browser bisa terhapus.</p></div>
  <div class="card"><h2>Pertandingan</h2><label class="f">Kecepatan awal<select data-ch="speed">${[1,2,4].map(s=>opt(s,s+'x',pref('speed')||1)).join('')}</select></label></div>
+ <div class="card"><h2>Tampilan</h2><label class="f">Jarak atas (status bar)<select data-ch="inset">${[['auto','Otomatis'],['0','Tanpa jarak'],['32','Sedang'],['44','Besar'],['56','Ekstra besar']].map(([v,l])=>opt(v,l,String(pref('inset')??'auto'))).join('')}</select></label></div>
  <div class="card"><h2>Karier</h2><div class="row"><button data-act="quit">Kembali ke menu utama</button></div></div>
- <div class="card small mu">Database 2025/26 disusun dari pengetahuan model AI, belum diverifikasi, dan dapat berisi kesalahan skuad, nomor, atau atribut. Potret dan lambang adalah grafis orisinal buatan game.</div>`;
+ <div class="card small mu">Skuad dasar 2025/26 plus transfer besar musim panas 2026 (belum lengkap), disusun dari pengetahuan model AI, belum diverifikasi, dan dapat berisi kesalahan skuad, nomor, atau atribut. Potret dan lambang adalah grafis orisinal buatan game.</div>`;
 ACT.save=async()=>{await saveGame('manual');toast('Karier disimpan.')};
 ACT.saveAs=async()=>{G.id='c'+Date.now().toString(36);await saveGame('slot baru');toast('Disimpan sebagai slot baru.')};
 ACT.quit=async()=>{await saveGame();G=null;UI.screen='start';UI.f={};render()};
@@ -1272,6 +1293,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
 document.addEventListener('change',e=>{const el=e.target.closest('[data-ch]');if(el&&CHANGE[el.dataset.ch])CHANGE[el.dataset.ch](el.dataset.k,el.value)});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.ch==='f'&&el.dataset.k==='name')UI.f.name=el.value});
 initDrag();
+
+CHANGE.inset=(k,v)=>{pref('inset',v);applyInset()};
 
 /* ===== SIARAN LANGSUNG 2D =====
    Setiap gerakan di layar berasal dari "frame" yang dipancarkan match engine; tidak ada animasi rekaan. */
@@ -1375,6 +1398,11 @@ async function finishLive(){const L=LIVE;if(L.done)return;L.done=true;const [h,a
 ACT.lexit=()=>{cancelAnimationFrame(LIVE.raf);UI.screen='home';if(G.showSummary)go('summary');else go('analysis',{i:0})};
 
 window.addEventListener('beforeunload',e=>{if(G&&(UI.busy||(UI.screen==='match'&&!LIVE.done))){e.preventDefault();e.returnValue=''}});
+/* jarak status bar: sebagian pembungkus aplikasi Android menggambar di bawahnya */
+function applyInset(){const m=String(pref('inset')??'auto');let v='env(safe-area-inset-top,0px)';
+ if(m!=='auto')v=m+'px';else if(/Android/i.test(navigator.userAgent)&&screen.height-innerHeight<20&&screen.height>screen.width)v='max(env(safe-area-inset-top,0px),38px)';
+ document.documentElement.style.setProperty('--sat',v)}
+applyInset();
 Store.open().then(()=>render());
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
