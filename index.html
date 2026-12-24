@@ -87,6 +87,13 @@ label.f{display:block;font-size:11px;color:var(--mu);margin-bottom:8px}label.f>*
 :root{--sat:env(safe-area-inset-top,0px)}
 .top{padding-top:calc(var(--sat) + 8px)!important}.match,.splash{padding-top:calc(var(--sat) + 8px)!important}.side.open{padding-top:var(--sat)!important}
 .splash .title .logo{width:min(220px,58vw);height:auto;display:block;margin:0 auto 14px}
+
+.hlogo{width:34px;height:34px;border-radius:8px}@media(min-width:821px){.hlogo{display:none}}.side .slogo{width:56px;display:block;margin-bottom:6px}
+.day{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff14}.day .dt{width:44px;text-align:center;font-size:11px;opacity:.75;flex:none}.day .dt b{display:block;font-size:18px}.day.now{background:#10b98122}.day.match-d .dt{color:#e8b64c;opacity:1}
+[data-act=press]{display:block;width:100%;text-align:left;margin:4px 0}
+.bench{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.bench button{touch-action:none;user-select:none;padding:6px 8px;font-size:12px}.bench button.on{outline:2px solid #e8b64c}
+.ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-120%);background:#e8b64c;color:#000;padding:4px 8px;border-radius:8px;font-size:12px}
+.zone-d3 tbody tr:nth-last-child(-n+3) td:first-child,.zone-d2 tbody tr:nth-last-child(-n+2) td:first-child{box-shadow:inset 3px 0 #ef4444}.zone-up tbody tr:nth-child(-n+2) td:first-child{box-shadow:inset 3px 0 #10b981}.zone-up tbody tr:nth-child(n+3):nth-child(-n+6) td:first-child{box-shadow:inset 3px 0 #e8b64c}
 </style>
 </head>
 <body>
@@ -318,8 +325,8 @@ CF:R('Complete Forward',['ST'],{pa:1.2,sh:1.1,dr:1.1}),TF:R('Target Forward',['S
 const DEFAULT_ROLE={GK:'GK',CB:'CD',LB:'FB',RB:'FB',LWB:'WB',RWB:'WB',DM:'DMF',CM:'CMF',AM:'AMF',LM:'W',RM:'W',LW:'IF',RW:'IF',ST:'AF'};
 const rolesFor=pos=>Object.keys(ROLES).filter(k=>ROLES[k].positions.includes(pos));
 const MENTALITY=['Very Defensive','Defensive','Balanced','Positive','Attacking','Very Attacking'];
-const STYLES=['Possession','Counter Attack','Direct Football','High Press','Low Block','Balanced'];
-const TAC_OPTS={mentality:['Mentalitas',MENTALITY],style:['Gaya bermain',STYLES],passing:['Passing Style',['Pendek','Campuran','Langsung']],tempo:['Tempo',['Lambat','Normal','Cepat']],line:['Garis pertahanan',['Rendah','Standar','Tinggi']],press:['Intensitas pressing',['Rendah','Sedang','Tinggi']],width:['Lebar tim',['Sempit','Normal','Lebar']],counterPress:['Counter Press',['Tidak','Ya']],counter:['Counter Attack',['Tidak','Ya']],timeWaste:['Time Wasting',['Tidak','Saat unggul','Selalu']],buildUp:['Build Up',['Umpan pendek dari belakang','Campuran','Bola panjang']],focus:['Fokus serangan',['Campuran','Sayap kiri','Tengah','Sayap kanan']],marking:['Marking',['Zonal','Man to man']],trap:['Offside Trap',['Tidak','Ya']]};
+const STYLES=['Possession','Counter Attack','Direct Football','High Press','Low Block','Balanced','Park the Bus','Mid Block','Gegenpress'];
+const TAC_OPTS={mentality:['Mentalitas',MENTALITY],style:['Gaya bermain',STYLES],passing:['Passing Style',['Pendek','Campuran','Langsung']],tempo:['Tempo',['Lambat','Normal','Cepat']],line:['Garis pertahanan',['Rendah','Standar','Tinggi']],press:['Intensitas pressing',['Rendah','Sedang','Tinggi']],width:['Lebar tim',['Sempit','Normal','Lebar']],counterPress:['Counter Press',['Tidak','Ya']],counter:['Counter Attack',['Tidak','Ya']],timeWaste:['Time Wasting',['Tidak','Saat unggul','Selalu']],buildUp:['Build Up',['Umpan pendek dari belakang','Campuran','Bola panjang']],focus:['Fokus serangan',['Campuran','Sayap kiri','Tengah','Sayap kanan']],marking:['Marking',['Zonal','Man to man']],trap:['Offside Trap',['Tidak','Ya']],tackling:['Tackling',['Normal','Hati-hati','Keras']],transAtt:['Transisi menyerang',['Normal','Tahan bola','Serang cepat']],transDef:['Transisi bertahan',['Normal','Mundur rapikan blok','Tekan langsung']]};
 function defaultTactic(style){const t={mentality:2,style:5,passing:1,tempo:1,line:1,press:1,width:1,counterPress:0,counter:0,timeWaste:0,buildUp:1,focus:0,marking:0,trap:0};return applyStyle(t,style===undefined?5:style)}
 function applyStyle(t,s){t.style=s;Object.assign(t,[
  {passing:0,tempo:1,buildUp:0,width:2,counterPress:1,counter:0,press:1,line:1},
@@ -327,7 +334,10 @@ function applyStyle(t,s){t.style=s;Object.assign(t,[
  {passing:2,tempo:2,buildUp:2,width:1,counter:0,counterPress:0,press:1,line:1},
  {passing:1,tempo:2,press:2,line:2,counterPress:1,buildUp:1,counter:0,width:1},
  {passing:1,tempo:0,press:0,line:0,counterPress:0,counter:1,width:0,buildUp:2},
- {passing:1,tempo:1,press:1,line:1,width:1,counterPress:0,counter:0,buildUp:1}][s]);return t}
+ {passing:1,tempo:1,press:1,line:1,width:1,counterPress:0,counter:0,buildUp:1},
+ {passing:2,tempo:0,press:0,line:0,width:0,counterPress:0,counter:0,buildUp:2,timeWaste:2},
+ {passing:1,tempo:1,press:1,line:1,width:0,counterPress:0,counter:1,buildUp:1},
+ {passing:1,tempo:2,press:2,line:2,width:1,counterPress:1,counter:1,buildUp:1}][s]);return t}
 
 function posFit(p,pos){if(p.pos===pos)return 1;if(p.alt.includes(pos))return .97;if(p.pos==='GK'||pos==='GK')return .35;
  const G1={CB:0,LB:1,RB:1,LWB:1,RWB:1,DM:2,CM:2,AM:3,LM:4,RM:4,LW:4,RW:4,ST:5};const x=G1[p.pos],y=G1[pos];
@@ -359,7 +369,7 @@ class Match{
    s:{g:0,a:0,sh:0,sot:0,pa:0,pc:0,tk:0,int:0,fl:0,yc:0,rc:0,sv:0,dr:0,xg:0,conc:0}};this.setSlot(pl,slot,role);return pl}
  setSlot(pl,slot,role){pl.slot=slot;if(slot<0){pl.pos=pl.p.pos;pl.role=ROLES[DEFAULT_ROLE[pl.p.pos]];return}
   const s=FORMATIONS[pl.T.formation][slot];pl.pos=s.pos;const rk=role&&ROLES[role]&&ROLES[role].positions.includes(s.pos)?role:DEFAULT_ROLE[s.pos];pl.roleKey=rk;pl.role=ROLES[rk];
-  const p=pl.p;pl.mod=posFit(p,s.pos)*(1+(p.mor-70)/1800)*(1+((p.form.length?avg(p.form):6.7)-6.7)/110)*pl.T.boost}
+  const p=pl.p;pl.mod=posFit(p,s.pos)*(1+(p.mor-70)/1800)*(1+((p.form.length?avg(p.form):6.7)-6.7)/110)*(1+((p.sh??75)-75)/1500)*pl.T.boost}
  /* atribut efektif */
  e(pl,i){return (29+pl.p.a[i]*.61)*pl.mod*(.72+.28*pl.energy/100)}
  get minute(){return Math.floor(this.t/60)}
@@ -395,9 +405,9 @@ class Match{
  gk(T){return T.on.find(p=>p.pos==='GK')||T.on[0]}
  best(T,f){let b=null,v=-1;for(const pl of T.on){const s=f(pl);if(s>v){v=s;b=pl}}return b}
  setCarrier(pl,x,y){this.poss=pl.T.i;this.carrier=pl;this.ball={x:clamp(x,1,99),y:clamp(y,1,99)}}
- turnover(pl,x,y,why){const prev=this.poss;this.chain=[];this.lastPass=null;this.setCarrier(pl,x===undefined?100-this.ball.x:x,y===undefined?100-this.ball.y:y);this.counterOn=why!=='dead'&&this.teams[pl.T.i].tactic.counter&&this.ball.x<55?3:0;this.fast=this.counterOn>0;if(prev!==pl.T.i&&this.rec&&why==='counter')this.frame('counter',{ex:{a:pl.p.d,team:pl.T.name}})}
+ turnover(pl,x,y,why){const prev=this.poss;this.chain=[];this.lastPass=null;this.setCarrier(pl,x===undefined?100-this.ball.x:x,y===undefined?100-this.ball.y:y);const won=this.teams[pl.T.i].tactic;this.counterOn=why!=='dead'&&(won.counter||won.transAtt===2)&&won.transAtt!==1&&this.teams[1-pl.T.i].tactic.transDef!==1&&this.ball.x<55?3:0;this.fast=this.counterOn>0;if(prev!==pl.T.i&&this.rec&&why==='counter')this.frame('counter',{ex:{a:pl.p.d,team:pl.T.name}})}
  tick(sec){this.t+=sec;this.teams[this.poss].stats.poss+=sec;
-  for(const T of this.teams){const drain=(T.tactic.press*.25+T.tactic.tempo*.12+(T.tactic.counterPress?.15:0)+.55)*sec/60*.56;
+  for(const T of this.teams){const drain=(T.tactic.press*.25+T.tactic.tempo*.12+(T.tactic.counterPress?.15:0)+(T.tactic.transDef===2?.1:0)+.55)*sec/60*.46;
    for(const pl of T.on)pl.energy=Math.max(25,pl.energy-drain*(pl.pos==='GK'?.15:(1.65-pl.p.a[A.sta]/100)*.95))}}
  kickoff(side){this.poss=side;this.chain=[];this.lastPass=null;this.fast=false;this.ball={x:50,y:50};const T=this.teams[side];
   const c=this.best(T,p=>p.slot>=0?FORMATIONS[T.formation][p.slot].x:0);this.carrier=c;this.shape();c.x=50;c.y=50;
@@ -475,9 +485,10 @@ class Match{
    this.log('dribble',c);this.frame('dribble',{ball:{x:nx,y:ny},ex:{a:c.p.d,b:d.p.d,tx:nx,ty:ny}});c.x=nx;c.y=ny;this.ball={x:nx,y:ny};return}
   this.challenge(c,d,true)}
  challenge(c,d,drib){const r=this.r,att=this.teams[this.poss],def=d.T,bx=this.ball.x,by=this.ball.y;
-  const foulP=.27+(this.e(d,A.agg)-70)*.003+(this.e(c,A.dri)-this.e(d,A.tac))*.002+(def.tactic.press===2?.03:0);
+  const foulP=.27+(this.e(d,A.agg)-70)*.003+(this.e(c,A.dri)-this.e(d,A.tac))*.002+(def.tactic.press===2?.03:0)+[0,-.06,.07][def.tactic.tackling||0];
+  const win=[0,-.04,.05][def.tactic.tackling||0]+(this.counterOn&&def.tactic.transDef===2?.06:0);
   if(r()<foulP*(bx>83&&by>22&&by<78?.07:1))return this.foul(d,c);
-  if(r()<clamp(.52+(this.e(d,A.tac)-this.e(c,A.ctl))*.008,.25,.8)){d.s.tk++;def.stats.tackles++;d.rating+=.11;c.rating-=.04;this.log('tackle',d,{target:c.p.d});this.frame('tackle',{ex:{a:d.p.d,b:c.p.d,team:def.name,box:bx>83}});
+  if(r()<clamp(.52+(this.e(d,A.tac)-this.e(c,A.ctl))*.008+win,.25,.8)){d.s.tk++;def.stats.tackles++;d.rating+=.11;c.rating-=.04;this.log('tackle',d,{target:c.p.d});this.frame('tackle',{ex:{a:d.p.d,b:c.p.d,team:def.name,box:bx>83}});
    if(r()<.17){this.tick(r.int(6,14));if(bx>80&&r()<.55)return this.corner(att);this.setCarrier(c,bx,by<50?3:97)}else this.turnover(d,undefined,undefined,'counter')}}
  foul(d,c){const r=this.r,att=c.T,def=d.T,bx=this.ball.x,by=this.ball.y,pen=bx>84.3&&by>20.5&&by<79.5;
   d.s.fl++;def.stats.fouls++;d.rating-=.07;this.log('foul',d,{target:c.p.d});this.frame('foul',{ex:{a:d.p.d,b:c.p.d,pen}});
@@ -486,10 +497,10 @@ class Match{
   if(r()<.008)this.injure(c);
   this.tick(r.int(20,45));
   if(c.out){c=att.on[r.int(1,att.on.length-1)];this.setCarrier(c,bx,by)}
-  if(pen){att.stats.pens++;const t=this.best(att,p=>p.p.a[A.fin]*.6+p.p.a[A.com]+p.p.a[A.tec]*.6);this.log('penalty',t);this.setCarrier(t,89.5,50);this.frame('penalty',{ball:{x:89.5,y:50},ex:{a:t.p.d,team:att.name}});return this.shoot(t,{dist:11,pressure:0,pen:true})}
+  if(pen){att.stats.pens++;const t=this.taker(att,'pen',p=>p.p.a[A.fin]*.6+p.p.a[A.com]+p.p.a[A.tec]*.6);this.log('penalty',t);this.setCarrier(t,89.5,50);this.frame('penalty',{ball:{x:89.5,y:50},ex:{a:t.p.d,team:att.name}});return this.shoot(t,{dist:11,pressure:0,pen:true})}
   att.stats.fk++;
   const gx=(100-bx)*1.05,dist=Math.hypot(gx,(by-50)*.68);
-  if(bx>62){this.frame('freekick',{ex:{team:att.name}});const t=this.best(att,p=>p.p.a[A.lon]+p.p.a[A.tec]);
+  if(bx>62){this.frame('freekick',{ex:{team:att.name}});const t=this.taker(att,by<50?'fkL':'fkR',p=>p.p.a[A.lon]+p.p.a[A.tec]);
    if(dist<30&&Math.abs(by-50)<28&&r()<.65){this.setCarrier(t,bx,by);this.lastPass=null;return this.shoot(t,{dist,pressure:.2,fk:true})}
    const k=this.best(att,p=>p.p.a[A.cro]+p.p.a[A.pas]*.5);this.setCarrier(k,bx,by);return this.cross(k,d,0,'freekick')}
   this.setCarrier(c,bx,by)}
@@ -544,16 +555,16 @@ class Match{
   this.frame('save',{ball:{x:97,y:gky},ex:{a:gk.p.d,b:c.p.d,big:xg>.18||o.dist>20}});this.tick(4);
   const q=r();if(q<.34)return this.corner(att);if(q<.44){const n=this.best(att,p=>p.p.a[A.otb]*r());this.setCarrier(n,r.int(84,92),r.int(35,65));this.lastPass=null;return}
   this.tick(r.int(8,20));this.turnover(gk,6,50,'dead')}
- corner(att){const r=this.r;att.stats.corners++;const k=this.best(att,p=>p.p.a[A.cro]),left=r()<.5;this.log('corner',k);this.tick(r.int(18,35));
+ corner(att){const r=this.r;att.stats.corners++;const left=r()<.5,k=this.taker(att,left?'corL':'corR',p=>p.p.a[A.cro]);this.log('corner',k);this.tick(r.int(18,35));
   this.setCarrier(k,99,left?1:99);this.chain=[];this.shape();this.packBox();k.x=99;k.y=left?1:99;this.frame('corner',{ex:{a:k.p.d,team:att.name}});
   if(r()<.22){const m=this.best(att,p=>p===k?0:p.p.a[A.pas]*r());this.setCarrier(m,88,left?14:86);return}
   this.cross(k,this.nearestDef(99,left?1:99)[0],0,'corner')}
  packBox(){const r=this.r,att=this.teams[this.poss],def=this.teams[1-this.poss];for(const pl of att.on)if(pl.pos!=='GK'&&pl.p.a[A.hea]+pl.p.a[A.jum]>125){pl.x=r.int(84,93);pl.y=r.int(34,66)}for(const pl of def.on)if(pl.pos!=='GK'&&r()<.75){pl.x=r.int(5,15);pl.y=r.int(32,68)}}
  cross(c,d,pressure,set){const r=this.r,att=this.teams[this.poss],def=this.teams[1-this.poss];att.stats.crosses++;att.stats.passA++;c.s.pa++;
-  const targets=att.on.filter(p=>p!==c&&p.pos!=='GK');if(!targets.length)return;const t=r.weighted(targets,targets.map(p=>Math.pow(p.x/100,3)*(p.p.a[A.hea]+p.p.a[A.otb]+p.p.a[A.jum])/200+.01));
+  const targets=att.on.filter(p=>p!==c&&p.pos!=='GK');if(!targets.length)return;const tg=set&&this.spOf(att,'tgt');const t=r.weighted(targets,targets.map(p=>(Math.pow(p.x/100,3)*(p.p.a[A.hea]+p.p.a[A.otb]+p.p.a[A.jum])/200+.01)*(p===tg?3:1)));
   const tx=r.int(86,93),ty=r.int(36,64);
   let p=.33+(this.e(c,A.cro)-72)*.005-pressure*.07+(set==='corner'?0:0);
-  const marker=this.best(def,x=>x.pos==='CB'?x.p.a[A.hea]*r():x.pos==='GK'?0:x.p.a[A.hea]*r()*.6);
+  const mk=set&&this.spOf(def,'mark');const marker=mk&&r()<.6?mk:this.best(def,x=>x.pos==='CB'?x.p.a[A.hea]*r():x.pos==='GK'?0:x.p.a[A.hea]*r()*.6);
   this.frame('cross',{ball:{x:tx,y:ty},ex:{a:c.p.d,b:t.p.d,set}});this.tick(2);
   if(r()<p){att.stats.passC++;c.s.pc++;const duel=(this.e(t,A.hea)+this.e(t,A.jum))-(this.e(marker,A.hea)+this.e(marker,A.jum));
     if(r()<clamp(.55+duel*.004,.25,.8)){this.lastPass={from:c,to:t};t.x=tx;t.y=ty;this.setCarrier(t,tx,ty);return this.shoot(t,{dist:Math.hypot((100-tx)*1.05,(ty-50)*.68),pressure:.35+r()*.3,header:r()<.78})}}
@@ -633,6 +644,7 @@ function newSeason(qual){const r=G.r;G.day=0;G.cal=buildCalendar();G.comps={};
   const map={};let k=0;for(let s=1;s<=38;s++){if(ids.length===18&&[9,18,27,36].includes(s))continue;map[s]=k++}
   G.comps[L]={id:L,type:'league',name:LEAGUES[L].name,ids,rounds:rounds.map(m=>m.map(x=>({h:x.h,a:x.a,res:null}))),map,table:Object.fromEntries(ids.map(i=>[i,emptyRow()]))};
   G.comps['cup'+L]={id:'cup'+L,type:'cup',name:LEAGUES[L].cup,league:L,alive:ids.slice(),ties:[],winner:null}}
+ addDiv2(r);
  makeEuro('ucl','UEFA Champions League',qual.ucl);makeEuro('uel','UEFA Europa League',qual.uel);
  for(const p of Object.values(G.players)){p.st={};p.sus={};p.fit=100;p.form=p.form.slice(-3)}
  for(const c of Object.values(G.clubs))if(c.league){c.fin=newFin();const rank=Object.values(G.clubs).filter(x=>x.league===c.league).sort((a,b)=>b.rep-a.rep||a.seed0-b.seed0).indexOf(c)+1;
@@ -663,7 +675,7 @@ function fixturesOn(day){const s=G.cal[day];if(!s)return[];const out=[];
 const myFixture=(day=G.day)=>G.jobless?null:fixturesOn(day).find(f=>!f.m.res&&(f.m.h===G.userClub||f.m.a===G.userClub));
 function nextMyFixtures(n){const out=[];if(G.jobless)return out;for(let d=G.day;d<G.cal.length&&out.length<n;d++){const s=G.cal[d];let list;
   if(s.t==='L'){const c=G.comps[myClub().league],k=c.map[s.r];list=k===undefined?[]:c.rounds[k].map(m=>({comp:c.id,m,label:`${c.name} · Pekan ${k+1}`}))}
-  else if(s.t==='C'){const c=G.comps['cup'+myClub().league];if(c.ties[s.r])list=c.ties[s.r].map(m=>({comp:c.id,m,label:`${c.name} · ${CUP_ROUNDS[s.r]}`}));else list=c.alive.includes(G.userClub)&&(s.r===0?false:d===G.day)?fixturesOn(d):[]}
+  else if(s.t==='C'){const c=G.comps['cup'+myClub().league.slice(0,3)];if(c.ties[s.r])list=c.ties[s.r].map(m=>({comp:c.id,m,label:`${c.name} · ${CUP_ROUNDS[s.r]}`}));else list=c.alive.includes(G.userClub)&&(s.r===0?false:d===G.day)?fixturesOn(d):[]}
   else{list=[];for(const id of ['ucl','uel']){const c=G.comps[id];if(!c.ids.includes(G.userClub))continue;if(s.r<6)c.groups.forEach(g=>g.rounds[s.r].forEach(m=>list.push({comp:id,m,label:`${c.name} · ${EURO_ROUNDS[s.r]}`})));else if(c.ko[s.r-6])c.ko[s.r-6].forEach(m=>list.push({comp:id,m,label:`${c.name} · ${EURO_ROUNDS[s.r]}`}))}}
   const f=list.find(f=>!f.m.res&&(f.m.h===G.userClub||f.m.a===G.userClub));if(f)out.push(Object.assign({day:d},f))}
  return out}
@@ -676,7 +688,7 @@ function userSetup(comp){const c=myClub(),squad=clubPlayers(c.id),T=c.tactics;co
  let bench=T.bench.filter(id=>ok(id)&&!used.has(id));for(const id of picked.bench.concat(picked.xi)){if(bench.length>=9)break;if(id&&!used.has(id)&&!bench.includes(id))bench.push(id)}
  return{xi,bench:bench.slice(0,9)}}
 function sideCfg(cid,comp,oppId,isUser){const c=G.clubs[cid];const get=id=>id?G.players[id]:null;
- if(isUser){const {xi,bench}=userSetup(comp);return{clubId:cid,name:c.name,short:c.short,colors:c.colors,formation:c.tactics.formation,tactic:c.tactics.t,roles:c.tactics.roles,xi:xi.map(get),bench:bench.map(get),auto:false,boost:1}}
+ if(isUser){const {xi,bench}=userSetup(comp);return{clubId:cid,name:c.name,short:c.short,colors:c.colors,formation:c.tactics.formation,tactic:c.tactics.t,roles:c.tactics.roles,xi:xi.map(get),bench:bench.map(get),auto:false,sp:G.sp,boost:(G.talk&&G.talk.day===G.day?G.talk.f:1)*(G.sp&&[G.sp.cap,G.sp.vc,G.sp.tc].some(i=>xi.includes(i))?1.01:1)}}
  const ph=PHIL[c.phil],opp=G.clubs[oppId],formation=ph[2][hashStr(cid+G.year)%3];const t=defaultTactic(ph[1]);const gap=c.rep-opp.rep;
  t.mentality=clamp(2+(gap>10?2:gap>4?1:gap<-10?-1:0),0,5);
  const row=G.comps[c.league]&&G.comps[c.league].table[cid];if(row&&row.form.filter(x=>x==='K').length>=3){t.mentality=clamp(t.mentality-1,0,5);t.press=1}
@@ -704,6 +716,7 @@ function applyResult(f,match){const m=f.m,[H,A_]=match.teams;const w=match.winne
    for(const p of clubPlayers(T.id)){if(p.sus[f.comp]>0){if(p.justBanned)p.sus[f.comp]--;else p.sus[f.comp]--;if(!p.sus[f.comp])delete p.sus[f.comp]}delete p.justBanned}}
  for(const inj of match.injuries){const p=G.players[inj.id];const staff=p.club===G.userClub&&G.staff?G.staff.fisio.q:8;const weeks=Math.max(1,Math.round(inj.weeks*(1.2-staff/40)));p.inj=Math.max(p.inj,weeks);p.injName=inj.name;
    if(p.club===G.userClub&&!G.jobless)mail('Tim medis',`${p.d} cedera`,`${p.n} mengalami ${inj.name} dan diperkirakan absen ${weeks} pekan.`);else if(p.o>=85)news(`${p.d} cedera`,`${p.n} (${G.clubs[p.club].name}) absen sekitar ${weeks} pekan karena ${inj.name}.`,'cedera')}
+ potwAdd(match);
  /* pemasukan tiket */
  if(!m.neutral){const h=G.clubs[m.h],fill=clamp(.6+h.rep/250+(G.comps[h.league]&&G.comps[h.league].table[m.h]?G.comps[h.league].table[m.h].form.filter(x=>x==='M').length*.02:0),.55,1);m.res.att=Math.round(h.cap*fill);money(h,'matchday',Math.round(m.res.att*(15+Math.pow(h.rep/90,3)*60)))}
  if(G.userClub&&!G.jobless&&(m.h===G.userClub||m.a===G.userClub))afterUserMatch(f,match)}
@@ -729,7 +742,7 @@ async function advanceDay(userMatch,onProgress){const list=fixturesOn(G.day);let
   if(++n%8===0){if(onProgress)onProgress(n/list.length);await new Promise(r=>setTimeout(r,0))}}
  endSlot()}
 function endSlot(){const s=G.cal[G.day],league=s.t==='L';
- for(const p of Object.values(G.players)){const rested=p.lastDay!==G.day;const rec=(league?26:22)+(p.a[A.nat]-60)*.25+(rested?10:0)+(p.club===G.userClub&&G.training&&G.training.focus==='recovery'?10:0);p.fit=Math.round(clamp(p.fit+rec,30,100))}
+ for(const p of Object.values(G.players)){const rested=p.lastDay!==G.day;const rec=(league?26:22)+(p.a[A.nat]-60)*.25-Math.max(0,p.age-30)*.8+(rested?10:0)+(p.club===G.userClub&&G.training&&G.training.focus==='recovery'?10:0);p.fit=Math.round(clamp(p.fit+rec,30,100))}
  if(league){weeklyTick();}
  G.day++;
  if(!G.jobless)boardCheck();
@@ -837,13 +850,13 @@ function movePlayer(p,toId,fee){const from=G.clubs[p.club],to=G.clubs[toId];if(f
  G.transfers.unshift({date:dateOf(G.day),n:p.n,from:from?from.name:'Bebas transfer',to:to.name,fee});if(G.transfers.length>60)G.transfers.length=60}
 function cleanTactics(c){c.tactics.xi=c.tactics.xi.map(id=>c.squad.includes(id)?id:null);c.tactics.bench=c.tactics.bench.filter(id=>c.squad.includes(id))}
 /* negosiasi dengan klub penjual */
-function bidFee(pid,fee){const p=G.players[pid],c=myClub();if(p.club===c.id)return{err:'Sudah menjadi pemain Anda.'};if(p.loan)return{err:'Pemain sedang dipinjamkan.'};if(p.club!=='free'&&!transferWindow())return{err:'Jendela transfer tertutup. Hanya pemain bebas yang bisa direkrut.'};
+function bidFee(pid,fee,credit=0){const p=G.players[pid],c=myClub();if(p.club===c.id)return{err:'Sudah menjadi pemain Anda.'};if(p.loan)return{err:'Pemain sedang dipinjamkan.'};if(p.club!=='free'&&!transferWindow())return{err:'Jendela transfer tertutup. Hanya pemain bebas yang bisa direkrut.'};
  if(seniorSquad(c.id).length>=32)return{err:'Skuad penuh (maks 32).'};if(p.club!=='free'&&!canSell(p))return{err:'Klub penjual tidak punya cukup pemain untuk melepasnya.'};
  if(!willJoin(p,c))return{err:`${p.d} tidak tertarik bergabung dengan klub seperti ${c.name} saat ini.`};
  if(p.club==='free')return{ok:true,fee:0};
  G.talks=G.talks||{};const k=pid+'|'+G.year+'|'+transferWindow(),t=G.talks[k]||(G.talks[k]={tries:0,agreed:null});if(t.tries>=3)return{err:'Klub menutup pembicaraan sampai jendela berikutnya.'};
  if(fee>c.tb||fee>c.balance)return{err:'Tawaran melebihi anggaran transfer atau saldo.'};
- const ask=askingPrice(p);if(fee>=ask){t.agreed=fee;return{ok:true,fee}}t.tries++;if(fee>=ask*.82){const counter=Math.round((ask*.65+Math.max(fee,ask*.9)*.35)/1e5)*1e5;return{counter:Math.max(counter,Math.round(ask*.96/1e5)*1e5)}}return{err:`${G.clubs[p.club].name} menolak. Tawaran terlalu rendah (${3-t.tries} kesempatan tersisa).`}}
+ const ap=askingPrice(p),ask=Math.max(Math.round(ap*.2),ap-credit);if(fee>=ask){t.agreed=fee;return{ok:true,fee}}t.tries++;if(fee>=ask*.82){const counter=Math.round((ask*.65+Math.max(fee,ask*.9)*.35)/1e5)*1e5;return{counter:Math.max(counter,Math.round(ask*.96/1e5)*1e5)}}return{err:`${G.clubs[p.club].name} menolak. Tawaran terlalu rendah (${3-t.tries} kesempatan tersisa).`}}
 function offerContract(pid,fee,wage,years,bonus,role){const p=G.players[pid],c=myClub(),renew=p.club===c.id;
  let demand=renew?Math.round(Math.max(p.wage*1.08,marketWage(p)*(p.mor<50?1.2:1))/500)*500:wageDemand(p,c.id);
  const wantRole=importanceRole(p,c);const roleRank=['Prospect','Backup','Rotation','First Team'];if(roleRank.indexOf(role)<roleRank.indexOf(wantRole))demand=Math.round(demand*1.15/500)*500;else if(roleRank.indexOf(role)>roleRank.indexOf(wantRole))demand=Math.round(demand*.95/500)*500;
@@ -905,6 +918,7 @@ function endSeason(){const orders={},champions={},cupW={};const sum_={season:sea
   orders[L].forEach((id,i)=>{const club=G.clubs[id],n=orders[L].length;money(club,'prize',Math.round((n-i)*(L==='ENG'?5e6:3e6)+(L==='ENG'?3e7:1e7)));club.history.push({season:seasonName(),pos:i+1,pts:c.table[id].pts});
     club.rep=clamp(Math.round(club.rep+clamp((club.target-(i+1))*.25,-2,2)+(i===0?1:0)),55,96);if((i+1)>club.target+5){club.phil=G.r.pick(Object.keys(PHIL));club.mgr=club.id===G.userClub&&!G.jobless?club.mgr:G.r.pick(MGR_NAMES)}})}
  sum_.cups['Champions League']=G.comps.ucl.winner?G.clubs[G.comps.ucl.winner].name:'-';sum_.cups['Europa League']=G.comps.uel.winner?G.clubs[G.comps.uel.winner].name:'-';
+ for(const L of G.d2Full||[]){const k=L+'2',c=G.comps[k];if(!c)continue;orders[k]=sortTable(c.table);orders[k].forEach((id,i)=>{const cl=G.clubs[id];money(cl,'prize',Math.round((18-i)*5e5+4e6));cl.history.push({season:seasonName(),pos:i+1,pts:c.table[id].pts})})}
  /* evaluasi manajer */
  if(!G.jobless){const c=myClub(),pos=orders[c.league].indexOf(c.id)+1,delta=c.target-pos;
   const rc=clamp(delta*1.2+(pos===1?8:0),-12,14);G.manager.rep=Math.round(clamp(G.manager.rep+rc,1,99));c.conf=clamp(c.conf+delta*3+(delta>=0?6:-4),0,100);
@@ -944,6 +958,7 @@ function endSeason(){const orders={},champions={},cupW={};const sum_={season:sea
  sum_.retired=retired;sum_.released=released;sum_.renewed=renewed.slice(0,12);
  sum_.youth=G.jobless?[]:clubPlayers(G.userClub).filter(p=>p.youth&&p.joined===G.year-1||p.youth&&p.age<=18).map(p=>`${p.n} (${p.pos}, ${p.o})`).slice(0,8);
  G.seasonHistory.push(sum_);G.showSummary=true;G.talks={};
+ relegate(orders,cupW);
  if(!G.jobless){G.staffPool=makeStaffPool(myClub());G.offers=G.manager.rep>=55?jobOffers(2).filter(id=>G.clubs[id].rep>myClub().rep):[];if(G.offers.length)mail('Agen','Tawaran pekerjaan',`${G.offers.map(id=>G.clubs[id].name).join(' dan ')} tertarik merekrut Anda. Lihat Profil Manajer.`)}else G.offers=jobOffers(4);
  newSeason(qualification(orders,cupW));
  for(const L in LEAGUES)news(`${champions[L]} juara ${LEAGUES[L].name}`,`Musim ${sum_.season} berakhir.`,'trofi')}
@@ -1009,9 +1024,9 @@ function render(){const app=$('#app');if(UI.screen==='match')return;
  const c=myClub(),unread=G.inbox.filter(m=>!m.read).length;
  const nav=NAV.map(([h,items])=>`<h6>${h}</h6>${items.map(([k,l])=>`<button data-act="go" data-id="${k}" class="${UI.screen===k?'on':''}">${l}${k==='inbox'&&unread?` <span class="tag">${unread}</span>`:''}</button>`).join('')}`).join('');
  const scroll=window.scrollY;
- app.innerHTML=`<div class="shell"><aside class="side ${UI.menu?'open':''}"><div class="logo">TOUCHLINE<small>ULTIMATE FOOTBALL MANAGER</small></div><nav>${nav}</nav></aside>
- <div style="min-width:0"><header class="top">${crest(c,32)}<div class="grow"><b>${esc(G.jobless?'Tanpa klub':c.name)}</b><small>${seasonName()} · ${dateOf(G.day)} · <span id="savestat">${esc(saveStatus)}</span></small></div>
- <button class="pri" data-act="continue" ${UI.busy?'disabled':''}>${UI.busy?'Memproses…':G.jobless?'Tunggu sepekan ▶':myFixture()?'Ke pertandingan ▶':'Lanjutkan ▶'}</button></header>
+ app.innerHTML=`<div class="shell"><aside class="side ${UI.menu?'open':''}"><div class="logo"><img src="${LOGO}" alt="" class="slogo">TOUCHLINE<small>ULTIMATE FOOTBALL MANAGER</small></div><nav>${nav}</nav></aside>
+ <div style="min-width:0"><header class="top"><img src="${LOGO}" alt="TOUCHLINE" class="hlogo">${crest(c,32)}<div class="grow"><b>${esc(G.jobless?'Tanpa klub':c.name)}</b><small>${seasonName()} · ${dateOff(today())} · <span id="savestat">${esc(saveStatus)}</span></small></div>
+ <button class="pri" data-act="continue" ${UI.busy?'disabled':''}>${UI.busy?'Memproses…':contLabel()}</button></header>
  <main>${(SCREENS[UI.screen]||SCREENS.home)()}</main></div></div>
  <nav class="bottom">${[['home','🏠','Beranda'],['squad','👥','Skuad'],['tactics','📋','Taktik'],['transfers','🔁','Transfer'],['menu','☰','Menu']].map(([k,i,l])=>`<button data-act="${k==='menu'?'menu':'go'}" data-id="${k}" class="${(k==='menu'?UI.menu:UI.screen===k&&!UI.menu)?'on':''}">${i}<br>${l}${k==='menu'&&unread?' •':''}</button>`).join('')}</nav>`;
  window.scrollTo(0,scroll);renderModal()}
@@ -1121,11 +1136,12 @@ ACT.nego=id=>{const p=G.players[id],renew=p.club===G.userClub;if(!renew){const p
  const c=myClub();UI.neg={id,stage:renew||p.club==='free'?'contract':'fee',fee:renew||p.club==='free'?0:Math.round(p.val/1e5)*1e5,wage:renew?Math.max(p.wage,marketWage(p)):wageDemand(p,c.id),years:p.age>=33?1:4,bonus:(renew?marketWage(p)*4:wageDemand(p,c.id)*(p.club==='free'?16:8)),role:importanceRole(p,c),msg:''};openModal(negoModal)};
 function negoModal(){const n=UI.neg,p=G.players[n.id],c=myClub();const num=(k,label,step)=>`<label class="f">${label}<input type="number" inputmode="numeric" min="0" step="${step}" data-ch="neg" data-k="${k}" value="${Math.round(n[k])}"><span class="small mu">${fmtM(n[k])}</span></label>`;
  return `<div class="row between"><h2>Negosiasi — ${esc(p.n)}</h2><button data-act="closeModal">✕</button></div><p class="small mu">Anggaran ${fmtM(c.tb)} · saldo ${fmtM(c.balance)} · ruang gaji ${fmtM(c.wb-wageBill(c.id))}/pekan</p>
- ${n.stage==='fee'?`<p style="margin:8px 0">Nilai pasar ${fmtM(p.val)}${p.scouted===2?` · perkiraan harga ${fmtM(askingPrice(p))}`:''}</p>${num('fee','Biaya transfer (€)',500000)}<button class="pri" data-act="sendBid">Kirim tawaran</button>`
+ ${n.stage==='fee'?`<p style="margin:8px 0">Nilai pasar ${fmtM(p.val)}${p.scouted===2?` · perkiraan harga ${fmtM(askingPrice(p))}`:''}</p>${num('fee','Biaya transfer (€)',500000)}<label class="f">Tawarkan pemain sebagai bagian kesepakatan${sel('swap',[['','Tidak ada'],...seniorSquad(c.id).filter(q=>!q.loan&&canSell(q)).sort((a,b)=>b.val-a.val).map(q=>[q.id,`${q.d} (dinilai ${fmtM(q.val*.8)})`])],n.swap||'','neg')}</label><button class="pri" data-act="sendBid">Kirim tawaran</button> <button data-act="withdraw">Tarik penawaran</button>`
  :`${n.fee?`<p style="margin:8px 0">Biaya disepakati: <b>${fmtM(n.fee)}</b></p>`:''}${num('wage','Gaji per pekan (€)',1000)}${num('bonus','Bonus tanda tangan (€)',10000)}<label class="f">Lama kontrak${sel('years',[1,2,3,4,5].map(y=>[y,y+' tahun']),n.years,'neg')}</label><label class="f">Peran yang dijanjikan${sel('role',['First Team','Rotation','Backup','Prospect'].map(x=>[x,x]),n.role,'neg')}</label><button class="pri" data-act="sendContract">Tawarkan kontrak</button>`}
  ${n.msg?`<p style="margin-top:10px" class="gold-t">${esc(n.msg)}</p>`:''}`}
-ACT.sendBid=()=>{const n=UI.neg;const r=bidFee(n.id,+n.fee);if(r.err)n.msg=r.err;else if(r.counter){n.fee=r.counter;n.msg=`Klub meminta ${fmtM(r.counter)}. Kirim ulang untuk menyetujui.`}else{n.fee=r.fee;n.stage='contract';n.msg='Biaya disepakati. Sekarang bicarakan kontrak pemain.'}renderModal()};
-ACT.sendContract=()=>{const n=UI.neg,p=G.players[n.id];const r=offerContract(n.id,n.fee,+n.wage,+n.years,+n.bonus,n.role);if(r.err)n.msg=r.err;else if(r.counter){n.wage=r.counter.wage;n.bonus=r.counter.bonus;n.msg=r.msg+' Kirim ulang untuk menyetujui.'}else{closeModal();toast(`${p.d} menandatangani kontrak.`);saveGame('kontrak');return render()}renderModal()};
+ACT.withdraw=()=>{closeModal();UI.neg=null;toast('Penawaran ditarik.')};
+ACT.sendBid=()=>{const n=UI.neg;const q=n.swap&&G.players[n.swap];const r=bidFee(n.id,+n.fee,q?Math.round(q.val*.8):0);if(r.err)n.msg=r.err;else if(r.counter){n.fee=r.counter;n.msg=`Klub meminta ${fmtM(r.counter)}. Kirim ulang untuk menyetujui.`}else{n.fee=r.fee;n.stage='contract';n.msg='Biaya disepakati. Sekarang bicarakan kontrak pemain.'}renderModal()};
+ACT.sendContract=()=>{const n=UI.neg,p=G.players[n.id];const seller=p.club,q=n.stage==='contract'&&n.swap&&G.players[n.swap];const r=offerContract(n.id,n.fee,+n.wage,+n.years,+n.bonus,n.role);if(!r.err&&!r.counter&&q&&q.club===G.userClub&&G.clubs[seller])movePlayer(q,seller,0);if(r.err)n.msg=r.err;else if(r.counter){n.wage=r.counter.wage;n.bonus=r.counter.bonus;n.msg=r.msg+' Kirim ulang untuk menyetujui.'}else{closeModal();toast(`${p.d} menandatangani kontrak.`);saveGame('kontrak');return render()}renderModal()};
 
 /* ----- taktik ----- */
 function tacticState(){const c=myClub(),T=c.tactics;const s=userSetup(c.league);T.xi=s.xi;T.bench=s.bench;return T}
@@ -1148,7 +1164,7 @@ function initDrag(){let drag=null;const pt=(svg,e)=>{const r=svg.getBoundingClie
  document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('#tpitch .slot');if(!g)return;e.preventDefault();drag={i:+g.dataset.slot,g,svg:g.ownerSVGElement,moved:false,x:e.clientX,y:e.clientY,orig:g.getAttribute('transform')}});
  document.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(drag.moved){const [x,y]=pt(drag.svg,e);drag.g.setAttribute('transform',`translate(${x} ${y})`);drag.g.parentNode.appendChild(drag.g)}});
  document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
-  if(!d.moved){if(UI.tsel==null){UI.tsel=d.i;render()}else if(UI.tsel===d.i){UI.tsel=null;render()}else swapXI(UI.tsel,d.i);return}
+  if(!d.moved){if(UI.bsel){assignXI(d.i,UI.bsel);return}if(UI.tsel==null){UI.tsel=d.i;render()}else if(UI.tsel===d.i){UI.tsel=null;render()}else swapXI(UI.tsel,d.i);return}
   const [x,y]=pt(d.svg,e);let best=-1,bd=10;FORMATIONS[myClub().tactics.formation].forEach((s,i)=>{const dd=Math.hypot(x-(6+s.y*.56),y-(93-s.x*1.06));if(i!==d.i&&dd<bd){bd=dd;best=i}});if(best>=0)swapXI(d.i,best);else d.g.setAttribute('transform',d.orig)});
  document.addEventListener('pointercancel',()=>{if(drag){drag.g.setAttribute('transform',drag.orig);drag=null}})}
 
@@ -1190,11 +1206,11 @@ SCREENS.transfers=()=>{const c=myClub(),f=UI.f=Object.assign({screen:'transfers'
  if(f.tab==='mine'){const mine=seniorSquad(c.id).filter(p=>p.listed),out=Object.values(G.players).filter(p=>p.loan&&p.loan.from===c.id),offers=G.inbox.filter(m=>m.action);
   return head+`<div class="card"><h2>Tawaran masuk</h2>${offers.map(offerHtml).join('')||'<p class="mu">Belum ada tawaran.</p>'}</div><div class="grid"><div class="card"><h2>Transfer listed</h2>${table(['Nama','Nilai'],mine.map(p=>`<tr><td>${pLink(p)}</td><td>${fmtM(p.val)}</td></tr>`))}<p class="small mu">Buka profil pemain untuk menjual atau meminjamkan.</p></div><div class="card"><h2>Sedang dipinjamkan</h2>${table(['Nama','Di klub',''],out.map(p=>`<tr><td>${pLink(p)}</td><td>${esc(clubName(p.club))}</td><td><button class="sm" data-act="recall" data-id="${p.id}">Panggil</button></td></tr>`))}</div></div>`}
  const q=f.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- let list=Object.values(G.players).filter(p=>p.club!==c.id&&!p.youth&&inGroup(p,f.g)&&(!q||p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))&&(!+f.age||p.age<=+f.age)&&p.o>=+f.minO&&(!+f.minP||p.pot>=+f.minP)&&(!+f.val||p.val<=+f.val)&&(!f.nat||p.nat===f.nat)&&(!f.lg||(G.clubs[p.club]&&G.clubs[p.club].league===f.lg))&&(!f.avail||(f.avail==='free'?p.club==='free':f.avail==='listed'?p.listed:p.val<=c.tb&&willJoin(p,c))));
+ let list=Object.values(G.players).filter(p=>p.club!==c.id&&!p.youth&&inGroup(p,f.g)&&(!q||p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))&&(!+f.age||p.age<=+f.age)&&p.o>=+f.minO&&(!+f.minP||p.pot>=+f.minP)&&(!+f.val||p.val<=+f.val)&&(!f.nat||p.nat===f.nat)&&(!f.lg||(G.clubs[p.club]&&G.clubs[p.club].league===f.lg))&&(!f.club||p.club===f.club)&&(!f.avail||(f.avail==='free'?p.club==='free':f.avail==='listed'?p.listed:f.avail==='expiring'?p.until-G.year<=1:f.avail==='loan'?!!p.loanListed:p.val<=c.tb&&willJoin(p,c))));
  sortRows(list,f.sort,f.dir);const total=list.length,shown=list.slice(0,f.page*40);
  const nats=Object.keys(NATS).sort((a,b)=>NATS[a].localeCompare(NATS[b]));
- return head+`<div class="filters"><input data-ch="f" data-k="q" value="${esc(f.q)}" placeholder="Cari nama…">${sel('g',Object.entries(POSGROUP).concat(POSITIONS.slice(1).map(p=>[p,p])),f.g)}${sel('age',[[0,'Semua usia'],[19,'≤19'],[21,'≤21'],[25,'≤25'],[30,'≤30']],f.age)}${sel('minO',[[0,'Rating apa pun'],[70,'70+'],[75,'75+'],[80,'80+'],[85,'85+']],f.minO)}${sel('minP',[[0,'Potensi apa pun'],[80,'Pot 80+'],[85,'Pot 85+'],[90,'Pot 90+']],f.minP)}${sel('val',[[0,'Semua harga'],[5e6,'≤ €5 jt'],[2e7,'≤ €20 jt'],[5e7,'≤ €50 jt'],[1e8,'≤ €100 jt']],f.val)}${sel('nat',[['','Semua negara'],...nats.map(n=>[n,NATS[n]])],f.nat)}${sel('lg',[['','Semua liga'],...Object.entries(LEAGUES).map(([k,v])=>[k,v.name])],f.lg)}${sel('avail',[['','Semua status'],['can','Terjangkau'],['listed','Transfer listed'],['free','Bebas transfer']],f.avail)}</div>
- <div class="card">${table([th('Nama','n'),th('Pos','pos'),th('Usia','age'),th('Rat','o'),'Pot','Klub',th('Nilai','val'),th('Gaji','wage')],shown.map(p=>`<tr class="click" data-act="player" data-id="${p.id}"><td><b>${esc(p.d)}</b><br><span class="small mu">${esc(natName(p.nat))}</span></td><td>${posTag(p.pos)}</td><td>${p.age}</td><td>${ovr(p.o)}</td><td>${knownPot(p)}</td><td class="small">${esc(clubName(p.club))}</td><td>${fmtM(p.val)}</td><td>${fmtM(p.wage)}</td></tr>`))}</div>
+ return head+`<div class="filters"><input data-ch="f" data-k="q" value="${esc(f.q)}" placeholder="Cari nama…">${sel('g',Object.entries(POSGROUP).concat(POSITIONS.slice(1).map(p=>[p,p])),f.g)}${sel('age',[[0,'Semua usia'],[19,'≤19'],[21,'≤21'],[25,'≤25'],[30,'≤30']],f.age)}${sel('minO',[[0,'Rating apa pun'],[70,'70+'],[75,'75+'],[80,'80+'],[85,'85+']],f.minO)}${sel('minP',[[0,'Potensi apa pun'],[80,'Pot 80+'],[85,'Pot 85+'],[90,'Pot 90+']],f.minP)}${sel('val',[[0,'Semua harga'],[5e6,'≤ €5 jt'],[2e7,'≤ €20 jt'],[5e7,'≤ €50 jt'],[1e8,'≤ €100 jt']],f.val)}${sel('nat',[['','Semua negara'],...nats.map(n=>[n,NATS[n]])],f.nat)}${sel('lg',[['','Semua liga'],...Object.entries(LEAGUES).map(([k,v])=>[k,v.name])],f.lg)}${sel('avail',[['','Semua status'],['can','Terjangkau'],['listed','Transfer listed'],['free','Bebas transfer'],['expiring','Kontrak akan habis'],['loan','Siap dipinjamkan']],f.avail)}${sel('club',[['','Semua klub'],...Object.values(G.clubs).filter(x=>x.id!==c.id&&(f.lg?x.league===f.lg:x.league)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name])],f.club||'')}</div>
+ <div class="card">${table([th('Nama','n'),th('Pos','pos'),th('Usia','age'),th('Rat','o'),'Pot','Klub',th('Nilai','val'),th('Gaji','wage'),'Kontrak'],shown.map(p=>`<tr class="click" data-act="player" data-id="${p.id}"><td><b>${esc(p.d)}</b><br><span class="small mu">${esc(natName(p.nat))}</span></td><td>${posTag(p.pos)}</td><td>${p.age}</td><td>${ovr(p.o)}</td><td>${knownPot(p)}</td><td class="small">${esc(clubName(p.club))}</td><td>${fmtM(p.val)}</td><td>${fmtM(p.wage)}</td><td>${p.until}</td></tr>`))}</div>
  <div class="row between"><span class="small mu">${shown.length} dari ${total} pemain</span>${total>shown.length?'<button data-act="more">Muat lagi</button>':''}</div>`};
 ACT.tab=t=>{UI.f.tab=t;render()};ACT.more=()=>{UI.f.page++;render()};
 const offerHtml=m=>`<div style="margin-bottom:8px"><p>${esc(m.body)} <span class="small mu">Nilai pasar ${G.players[m.action.pid]?fmtM(G.players[m.action.pid].val):'-'}</span></p><div class="row"><button class="sm pri" data-act="offer" data-id="${m.id}:1">Terima</button><button class="sm" data-act="offer" data-id="${m.id}:2">Minta lebih</button><button class="sm danger" data-act="offer" data-id="${m.id}:0">Tolak</button></div></div>`;
@@ -1203,7 +1219,7 @@ ACT.offer=id=>{const [mid,a]=id.split(':');after(answerOffer(+mid,a==='1'?true:a
 /* ----- kompetisi ----- */
 const tableHtml=(t,order,zones)=>table(['#','Klub','Main','Poin','SG','Mng','S','K','GM','GK','Form'],order.map((id,i)=>{const r=t[id];return`<tr class="click ${id===G.userClub?'me':''}" data-act="clubInfo" data-id="${id}"><td style="${zones?`border-left:3px solid ${i<zones[0]?'var(--blue)':i<zones[0]+zones[1]?'var(--gold)':'transparent'}`:''}">${i+1}</td><td>${crest(G.clubs[id],18)} ${esc(G.clubs[id].name)}</td><td>${r.p}</td><td><b>${r.pts}</b></td><td>${r.gf-r.ga}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}</td><td>${r.ga}</td><td>${formDots(r.form)}</td></tr>`}));
 ACT.clubInfo=id=>go('club',{id});
-const lgTabs=(cur,act='lg')=>`<div class="tabs">${Object.entries(LEAGUES).map(([k,v])=>`<button data-act="${act}" data-id="${k}" class="${cur===k?'on':''}">${v.name}</button>`).join('')}</div>`;
+let lgTabs=(cur,act='lg')=>`<div class="tabs">${Object.entries(LEAGUES).map(([k,v])=>`<button data-act="${act}" data-id="${k}" class="${cur===k?'on':''}">${v.name}</button>`).join('')}</div>`;
 const curLeague=()=>UI.args.lg||myClub().league;
 ACT.lg=k=>{UI.args.lg=k;render()};
 function statBoards(comp){const list=(title,arr,fmt)=>`<div class="card"><h2>${title}</h2>${table(['#','Pemain','Klub',''],arr.map((x,i)=>{const p=x.p||x;return`<tr><td>${i+1}</td><td>${pLink(p)}</td><td>${G.clubs[p.club]?G.clubs[p.club].short:''}</td><td><b>${fmt(x)}</b></td></tr>`}))}</div>`;
@@ -1325,7 +1341,7 @@ const LIVE={m:null,
   if(k==='formation'){m.setFormation(T,v);this.say(`Anda mengubah formasi ke ${v}.`);this.panel();return}
   if(k==='style')applyStyle(T.tactic,+v);else T.tactic[k]=+v;m.log('tactic',null,{side:T.i});this.say(`Instruksi baru: ${TAC_OPTS[k][0]} — ${TAC_OPTS[k][1][+v]}.`);this.panel()}};
 function startLive(f){const match=createMatch(f,true,true);const side=f.m.h===G.userClub?0:1;match.teams[side].auto=false;
- Object.assign(LIVE,{m:match,f,side,queue:[],speed:pref('speed')||1,paused:false,tab:'comm',lines:[],n:0,wait:0,pos:{},ball:{x:50,y:50},clock:'1\'',score:[0,0],done:false,subOut:'',subIn:'',timer:0,prev:performance.now()});
+ Object.assign(LIVE,{m:match,f,side,queue:[],speed:pref('speed')||1,paused:false,tab:'comm',lines:[],n:0,wait:0,pos:{},ballNow:null,carrier:null,bto:null,ball:{x:50,y:50},clock:'1\'',score:[0,0],done:false,subOut:'',subIn:'',timer:0,prev:performance.now()});
  UI.screen='match';const [h,a]=[G.clubs[f.m.h],G.clubs[f.m.a]];
  $('#app').innerHTML=`<div class="match"><div class="scorebar"><div class="t">${crest(h,30)}<span>${esc(h.name)}</span></div><div class="center"><div class="score" id="lscore">0 - 0</div><div class="small gold-t" id="lclock">1'</div></div><div class="t"><span>${esc(a.name)}</span>${crest(a,30)}</div></div>
  <p class="small mu center" style="margin:4px">${esc(f.label)} · <span id="lposs">Penguasaan 50% – 50%</span></p>
@@ -1343,7 +1359,7 @@ const toScreen=p=>({x:p.y*.68,y:105-p.x*1.05});
 const DUR={pass:620,long:850,through:850,dribble:700,cross:850,shot:520,goal:2600,save:900,miss:850,block:600,corner:900,penalty:1500,freekick:800,foul:700,yellow:900,red:1500,injury:1200,sub:700,half:2200,full:600,kickoff:900,counter:200,danger:100};
 const BIG=['goal','red','penalty','half','full','yellow','injury','sub'];
 function applyFrame(fr){const L=LIVE;L.clock=fr.clock;L.score=fr.score;L.possPct=fr.poss;
- const prevBall=Object.assign({},L.ball);L.target=fr;
+ const prevBall=Object.assign({},L.ballNow||L.ball);L.target=fr;
  const g=$('#lplayers');const seen=new Set();
  fr.P.forEach((team,t)=>team.forEach(p=>{const key=t+':'+p.id;seen.add(key);let o=L.pos[key];const s=toScreen(p);
    if(!o){const el=document.createElementNS('http://www.w3.org/2000/svg','g');const fill=p.gk?(t?'#ff8c1a':'#d7f205'):L.cols[t];const light=colorDist(fill,'#ffffff')<170;
@@ -1370,9 +1386,7 @@ function loop(now){const L=LIVE;if(UI.screen!=='match')return;const dt=Math.min(
     if(L.queue.length){const fr=L.queue.shift();L.timer=0;L.wait=DUR[fr.type]||500;L.dur=L.wait*.8;applyFrame(fr);if(fr.type==='half'&&!L.paused){L.halfPause=true;setPaused(true)}}
     else if(L.m.done)finishLive()}
   }
- /* interpolasi posisi */
- const k=Math.min(1,dt*L.speed/170);for(const key in L.pos){const o=L.pos[key];if(o.tx===undefined)continue;o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;o.el.setAttribute('transform',`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})`)}
- if(L.bto){const t=Math.min(1,L.timer/((L.dur||400)*.7)),ball=$('#lball');ball.setAttribute('cx',(L.bfrom.x+(L.bto.x-L.bfrom.x)*t).toFixed(2));ball.setAttribute('cy',(L.bfrom.y+(L.bto.y-L.bfrom.y)*t).toFixed(2))}
+ animate2d(L,dt);
  L.raf=requestAnimationFrame(loop)}
 function setPaused(v){LIVE.paused=v;const b=$('#lpause');if(b)b.textContent=v?'▶ Lanjut':'⏸ Jeda'}
 ACT.lpause=()=>{const L=LIVE,T=L.m.teams[L.side];if(L.paused&&T.pendingInjury)return toast('Ganti pemain yang cedera terlebih dahulu.');setPaused(!L.paused);banner('')};
@@ -1408,6 +1422,314 @@ function applyInset(){const m=String(pref('inset')??'auto');let v='env(safe-area
 applyInset();
 Store.open().then(()=>render());
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ===== Team Talk pra-laga & Tim Pekan Ini ===== */
+const TALKS=['Motivasi','Tenang','Tuntut kemenangan','Bakar semangat','Waspada'];
+ACT.talk=async d=>{const k=+d,n=nextMyFixtures(1)[0];if(!n||n.day!==G.day||(G.talk&&G.talk.day===G.day))return;
+ const m=n.m||n,opp=G.clubs[m.h===G.userClub?m.a:m.h],gap=myClub().rep-(opp?opp.rep:75);
+ /* cocok: favorit→tuntut, seimbang→motivasi, underdog→tenang */
+ const good=[Math.abs(gap)<=4,gap<-4,gap>4,Math.abs(gap)<=4,gap<-4][k],bad=(k===2||k===3)&&gap<-4;
+ G.talk={day:G.day,k,f:good?1.03:bad?.97:1.01};
+ for(const p of seniorSquad(G.userClub))p.mor=clamp(p.mor+(good?3:bad?-3:1),20,100);
+ toast(good?'Pemain menyambut pesan Anda.':bad?'Pemain merasa terbebani.':'Pemain menerima pesan Anda.');render();await saveGame('auto')};
+function potwAdd(match){if(!G.wk||G.wk.day!==G.day||G.wk.year!==G.year)G.wk={day:G.day,year:G.year,list:[]};
+ for(const T of match.teams)for(const k in T.all){const x=T.all[k];if(x.mins>=45&&LEAGUES.propertyIsEnumerable(G.clubs[T.id]?.league))G.wk.list.push({id:x.p.id,n:x.p.n,c:T.name,pos:x.p.pos,r:x.rating,g:x.s.g,a:x.s.a})}}
+const lineOf=p=>p==='GK'?0:/^(CB|LB|RB|LWB|RWB)$/.test(p)?1:/^(DM|CM|AM|LM|RM)$/.test(p)?2:3;
+function teamOfWeek(){const sc=x=>x.r+x.g*.3+x.a*.2,l=[...(G.wk?G.wk.list:[])].sort((a,b)=>sc(b)-sc(a));return{best:l[0],lines:[1,4,3,3].map((n,i)=>l.filter(x=>lineOf(x.pos)===i).slice(0,n))}}
+SCREENS.totw=()=>{const t=teamOfWeek(),b=t.best;if(!b)return '<div class="card">Belum ada pertandingan yang tercatat.</div>';
+ return `<div class="card"><h2>Pemain Pekan Ini</h2><p>${G.players[b.id]?avatar(G.players[b.id],64)+'<br>':''}<b>${b.n}</b> (${b.pos}, ${b.c})<br>Rating ${b.r.toFixed(1)} · ${b.g} gol · ${b.a} assist</p></div><div class="card"><h2>Tim Pekan Ini (4-3-3)</h2><div style="background:#14532d;color:#fff;border-radius:12px;padding:8px 2px">${[...t.lines].reverse().map(r=>`<div style="display:flex;justify-content:space-around;margin:14px 0;text-align:center;font-size:11px">${r.map(x=>`<div style="width:24%">${G.players[x.id]?avatar(G.players[x.id],38)+'<br>':''}<b style="font-size:15px">${x.r.toFixed(1)}</b><br>${x.n}<br><small>${x.c}</small></div>`).join('')}</div>`).join('')}</div></div>`};
+NAV[2][1].push(['totw','Tim Pekan Ini']);
+const homeBase=SCREENS.home;
+SCREENS.home=()=>{let h='';if(!G.jobless&&nextMyFixtures(1)[0]?.day===G.day&&matchToday()){const done=G.talk&&G.talk.day===G.day;h=`<div class="card"><h2>Team Talk pra-laga</h2>${done?`<p>Sudah disampaikan: ${TALKS[G.talk.k]}</p>`:TALKS.map((x,i)=>`<button data-act="talk" data-id="${i}">${x}</button> `).join('')}</div>`}return h+homeBase()};
+
+/* ===== Kapten & set piece ===== */
+Match.prototype.taker=function(T,key,score){const sp=(T.i?this.cfg.away:this.cfg.home).sp,id=sp&&sp[key];return T.on.find(p=>p.p.id===id)||this.best(T,score)};
+const SP={cap:'Kapten',vc:'Wakil kapten',tc:'Kapten ketiga',pen:'Penalti',fk:'Tendangan bebas',corL:'Pojok kiri',corR:'Pojok kanan'};
+function setSp(k,v){(G.sp=G.sp||{})[k]=v;saveGame('auto')}
+const tacticsBase=SCREENS.tactics;
+SCREENS.tactics=()=>{const h=tacticsBase();if(G.jobless)return h;const sq=seniorSquad(G.userClub);return h+`<div class="card"><h2>Kapten & set piece</h2>${Object.entries(SP).map(([k,l])=>`<p>${l}<br><select onchange="setSp('${k}',this.value)"><option value="">Otomatis</option>${sq.map(p=>`<option value="${p.id}" ${G.sp&&G.sp[k]===p.id?'selected':''}>${p.n}</option>`).join('')}</select></p>`).join('')}</div>`};
+/* ===== Team Talk jeda & pasca-laga ===== */
+const SAY=['Puji','Motivasi','Tegur','Tenangkan'];
+const goodTalk=(k,d)=>k===idealTalk(d)||(k===3&&d<=-2);
+let talkBox=(title,act)=>`<div class="card" id="talkbox"><h2>${title}</h2>${SAY.map((x,i)=>`<button data-act="${act}" data-id="${i}">${x}</button> `).join('')}</div>`;
+const myDiff=()=>{const [h,a]=LIVE.m.teams;return (h.score-a.score)*(LIVE.side?-1:1)};
+const idealTalk=d=>d>0?0:d===0?1:d<-1?1:2;
+const frameBase=applyFrame;
+applyFrame=function(fr){frameBase(fr);if(fr.type==='half'&&!LIVE.htalk){LIVE.htalk=LIVE.m;LIVE.paused=true;$('.match .scorebar').insertAdjacentHTML('afterend',talkBox('Team Talk jeda','htalk'))}};
+ACT.htalk=id=>{const good=goodTalk(+id,myDiff());for(const p of LIVE.m.teams[LIVE.side].on)p.mod*=good?1.03:.99;$('#talkbox').remove();LIVE.paused=false;toast(good?'Pemain bersemangat.':'Pesan kurang mengena.')};
+const finishBase=finishLive;
+finishLive=async function(){if(LIVE.done)return;const b=$('#talkbox');if(b)b.remove();await finishBase();$('.match .scorebar').insertAdjacentHTML('afterend',talkBox('Team Talk pasca-laga','ptalk'))};
+ACT.ptalk=async id=>{const d=myDiff(),good=goodTalk(+id,d);for(const p of seniorSquad(G.userClub))p.mor=clamp(p.mor+(good?3:-2),20,100);$('#talkbox').remove();$('.match .scorebar').insertAdjacentHTML('afterend','<div class="card" id="praisebox"><button data-act="praise">Puji pemain terbaik</button></div>');toast(good?'Ruang ganti merespons positif.':'Ruang ganti kurang senang.');await saveGame('auto')};
+/* ===== Team of the Season ===== */
+function totsAll(){let all=Object.values(G.players).filter(p=>LEAGUES.propertyIsEnumerable(G.clubs[p.club]?.league)).map(p=>{const t=totals(p);return{n:p.n,c:G.clubs[p.club].name,pos:p.pos,age:p.age,m:t[0],g:t[3],a:t[4],cs:t[5],r:t[0]?t[15]/t[0]:0}});
+ const min=Math.max(3,Math.max(0,...all.map(x=>x.m))*.5);const reg=all.filter(x=>x.m>=min).sort((a,b)=>b.r-a.r);if(!reg.length)return null;
+ const top=(k,l=all)=>[...l].sort((a,b)=>b[k]-a[k]||b.r-a.r)[0];
+ return{season:seasonName(),hm:reg.filter(x=>![1,4,3,3].flatMap((n,i)=>reg.filter(y=>lineOf(y.pos)===i).slice(0,n)).includes(x)).slice(0,5).map(x=>`${x.n} (${x.c}) ${x.r.toFixed(2)}`),xi:[1,4,3,3].map((n,i)=>reg.filter(x=>lineOf(x.pos)===i).slice(0,n)),
+ aw:[['Pemain Terbaik',reg[0],'r'],['Sepatu Emas',top('g'),'g'],['Assist Terbanyak',top('a'),'a'],['Sarung Tangan Emas',top('cs',all.filter(x=>x.pos==='GK')),'cs'],['Pemain Muda Terbaik',reg.find(x=>x.age<=21),'r']].filter(x=>x[1]).map(([t,x,k])=>`${t}: ${x.n} (${x.c}), ${k==='r'?'rating '+x.r.toFixed(2):x[k]+({g:' gol',a:' assist',cs:' clean sheet'})[k]}`)}}
+const totsHtml=s=>`<div class="card"><h2>Team of the Season ${s.season}</h2><div style="background:#14532d;color:#fff;border-radius:12px;padding:8px 2px">${[...s.xi].reverse().map(r=>`<div style="display:flex;justify-content:space-around;margin:14px 0;text-align:center;font-size:11px">${r.map(x=>`<div style="width:24%"><b style="font-size:15px">${x.r.toFixed(2)}</b><br>${x.n}<br><small>${x.pos} · ${x.c}<br>${x.g}G ${x.a}A${lineOf(x.pos)<2?' '+x.cs+'CS':''}</small></div>`).join('')}</div>`).join('')}</div>${s.aw.map(t=>`<p>${t}</p>`).join('')}${s.hm?'<h3>Honorable Mentions</h3><p>'+s.hm.join('<br>')+'</p>':''}</div>`;
+SCREENS.tots=()=>{const now=totsAll(),l=[...(now?[now]:[]),...[...(G.tots||[])].reverse()];return l.length?l.map(totsHtml).join(''):'<div class="card">Data musim ini belum cukup.</div>'};
+NAV[2][1].push(['tots','Tim Musim Ini']);
+const seasonBase=endSeason;
+endSeason=function(){const s=totsAll();if(s)(G.tots=G.tots||[]).push(s);return seasonBase()};
+
+/* ===== Promosi & degradasi (Divisi 2 disimulasikan ringkas) ===== */
+const D2={ENG:'Coventry City,Ipswich Town,Hull City,Southampton,Leicester City,Middlesbrough,Sheffield United,Millwall',ESP:'Racing Santander,Deportivo La Coruña,Málaga,Almería,Las Palmas,Real Valladolid,Granada,Sporting Gijón',ITA:'Venezia,Frosinone,Monza,Palermo,Empoli,Sampdoria,Bari,Catanzaro',GER:'Schalke 04,SC Paderborn,SV Elversberg,Hannover 96,Hertha BSC,Darmstadt 98,1. FC Nürnberg,Kaiserslautern',FRA:'Troyes,Le Mans,Saint-Étienne,Reims,Montpellier,Red Star,Rodez,Guingamp'};
+const d2id=n=>'d2'+hashStr(n);
+function d2List(L){G.d2=G.d2||{};return G.d2[L]=G.d2[L]||D2[L].split(',').map((n,i)=>({id:d2id(n),name:n,rep:70-i}))}
+function joinTop(e,L){let c=G.clubs[e.id];if(!c)c=G.clubs[e.id]={id:e.id,name:e.name,short:e.name.replace(/[^A-Za-zÀ-ü]/g,'').slice(0,3).toUpperCase(),colors:['#1d4ed8','#ffffff'],rep:e.rep,stadium:'Stadion '+e.name,cap:25000,squad:[],seed0:30,phil:Object.keys(PHIL)[hashStr(e.id)%6],mgr:G.r.pick(MGR_NAMES),balance:0,tb:0,wb:0,fin:{},history:[]};
+ c.league=L;c.squad=c.squad.filter(id=>G.players[id]);for(const p of clubPlayers(c.id))p.mor=clamp(p.mor+10,30,100);
+ while(seniorSquad(c.id).length<22){const p=makeYouth(G,c.id,c.rep+8,L);p.youth=false;p.age=G.r.int(19,31);p.wage=marketWage(p);c.squad.push(p.id)}
+ assignNumbers(c.id);initFinance(c);money(c,'prize',2e7)}
+function relegate(orders,cupW){const moves={season:G.year-1+'/'+String(G.year).slice(2),list:[]};G.d2Table=G.d2Table||{};
+ for(const L in LEAGUES){const pool=d2List(L),o=orders[L],small=o.length===18,power=e=>e.rep+G.r()*16;
+  if(!orders[L+'2']){buildDiv2(L);orders[L+'2']=Object.values(G.clubs).filter(c=>c.league===L+'2').sort((a,b)=>b.rep+G.r()*16-a.rep-G.r()*16).map(c=>c.id)}
+  if(orders[L+'2']){swapDiv(L,o,orders[L+'2'],small,cupW,moves);continue}
+  const rank=pool.map(e=>[e,power(e)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);G.d2Table[L]=rank.map((e,i)=>[e.name,82-i*5]);
+  let up=rank.slice(0,2),down=o.slice(small?-2:-3);
+  if(small){const x=G.clubs[o[o.length-3]],y=rank[2];if(power(y)>power(x)+3){up.push(y);down.push(x.id);news(`${y.name} menang playoff promosi`,`${x.name} terdegradasi.`,'trofi')}}
+  else{const w=rank.slice(2,6).sort((a,b)=>power(b)-power(a))[0];up.push(w);news(`${w.name} menang playoff promosi`,`${LEAGUES[L].name} menanti.`,'trofi')}
+  for(const id of down){const c=G.clubs[id];c.league=null;c.rep=clamp(c.rep-4,55,96);if(cupW[L]===id)delete cupW[L];
+   for(const p of clubPlayers(id)){p.mor=clamp(p.mor-10,20,100);p.val=Math.round(p.val*.85)}
+   if(id===G.userClub&&!G.jobless){G.jobless=true;G.lastClub=id;G.manager.rep=clamp(G.manager.rep-6,1,99);mail('Direksi','Klub terdegradasi',`${c.name} turun divisi dan kontrak Anda diakhiri.`)}
+   news(`${c.name} terdegradasi`,`Turun dari ${LEAGUES[L].name}.`,'direksi');moves.list.push(`⬇ ${c.name}`)}
+  G.d2[L]=pool.filter(e=>!up.includes(e)).concat(down.map(id=>({id,name:G.clubs[id].name,rep:Math.min(G.clubs[id].rep,74)})));
+  for(const e of up){joinTop(e,L);news(`${e.name} promosi`,`Naik ke ${LEAGUES[L].name}.`,'trofi');moves.list.push(`⬆ ${e.name}`)}}
+ if(G.jobless&&!(G.offers&&G.offers.length))G.offers=jobOffers(3);(G.promo=G.promo||[]).push(moves)}
+SCREENS.d2=()=>Object.keys(LEAGUES).map(L=>{const f=G.comps[L+'2'];if(f)return `<div class="card"><h2>Divisi 2 ${LEAGUES[L].country}</h2>${tableHtml(f.table,sortTable(f.table),[])}</div>`;const t=G.d2Table&&G.d2Table[L];return `<div class="card"><h2>Divisi 2 ${LEAGUES[L].country}</h2>${t?t.map((r,i)=>`<p>${i+1}. ${r[0]} — ${r[1]} poin</p>`).join(''):d2List(L).map(e=>`<p>${e.name}</p>`).join('')}</div>`}).join('')+[...(G.promo||[])].reverse().map(m=>`<div class="card"><h2>Promosi & degradasi ${m.season}</h2>${m.list.map(x=>`<p>${x}</p>`).join('')}</div>`).join('');
+NAV[2][1].push(['d2','Divisi 2']);
+
+/* ===== Divisi 2 yang bisa dimainkan (negara klub Anda) ===== */
+const D2X={ENG:'West Bromwich,Norwich City,Watford,Stoke City,Bristol City,Swansea City,Birmingham City,Blackburn Rovers,Preston,QPR',ESP:'Real Zaragoza,Cádiz,Eibar,Leganés,Huesca,Córdoba,Albacete,Burgos,Castellón,Mirandés',ITA:'Cesena,Spezia,Modena,Südtirol,Reggiana,Salernitana,Mantova,Carrarese,Padova,Avellino',GER:'Fortuna Düsseldorf,Karlsruher SC,Holstein Kiel,VfL Bochum,Magdeburg,Greuther Fürth,Braunschweig,Arminia Bielefeld,Dynamo Dresden,Preußen Münster',FRA:'Clermont,Amiens,Grenoble,Bastia,Pau,Annecy,Laval,Dunkerque,Nancy,Boulogne'};
+for(const L of Object.keys(LEAGUES))Object.defineProperty(LEAGUES,L+'2',{value:{name:'Divisi 2 '+LEAGUES[L].country,cup:'-',country:LEAGUES[L].country},enumerable:false});
+function buildDiv2(L){const extra=D2X[L].split(',').map((n,i)=>({id:d2id(n),name:n,rep:66-i}));
+ const list=d2List(L).concat(extra).filter((e,i,a)=>!G.clubs[e.id]?.league&&a.findIndex(x=>x.id===e.id)===i).slice(0,18);
+ for(const e of list){joinTop(e,L);G.clubs[e.id].league=L+'2'}(G.d2Full=G.d2Full||[]).push(L)}
+function addDiv2(r){for(const L in LEAGUES)if(!(G.d2Full||[]).includes(L))buildDiv2(L);
+ for(const L of G.d2Full||[]){const k=L+'2',ids=Object.values(G.clubs).filter(c=>c.league===k).map(c=>c.id),map={};let n=0;for(let w=1;w<=38;w++)if(![9,18,27,36].includes(w))map[w]=n++;
+  G.comps[k]={id:k,type:'league',name:LEAGUES[k].name,ids,rounds:roundRobin(ids,r).map(m=>m.map(x=>({h:x.h,a:x.a,res:null}))),map,table:Object.fromEntries(ids.map(i=>[i,emptyRow()]))};
+  /* piala 32 tim: lengkapi dengan klub Divisi 2 terkuat */
+  const cup=G.comps['cup'+L];cup.alive.push(...ids.slice().sort((a,b)=>G.clubs[b].rep-G.clubs[a].rep).slice(0,32-cup.alive.length))}}
+const fixturesBase=fixturesOn;
+fixturesOn=function(day){const out=fixturesBase(day),s=G.cal[day];if(s&&s.t==='L')for(const L of G.d2Full||[]){const c=G.comps[L+'2'],k=c&&c.map[s.r];if(k!==undefined)c.rounds[k].forEach(m=>out.push({comp:c.id,m,label:`${c.name} · Pekan ${k+1}`}))}return out};
+function swapDiv(L,top,low,small,cupW,moves){const pw=id=>G.clubs[id].rep+G.r()*16,up=low.slice(0,2);
+ if(small){if(pw(low[2])>pw(top[top.length-3])+3)up.push(low[2])}else up.push(low.slice(2,6).sort((a,b)=>pw(b)-pw(a))[0]);
+ for(const id of top.slice(-up.length)){const c=G.clubs[id];c.league=L+'2';c.rep=clamp(c.rep-4,55,96);if(cupW[L]===id)delete cupW[L];for(const p of clubPlayers(id)){p.mor=clamp(p.mor-10,20,100);p.val=Math.round(p.val*.85)}
+  news(`${c.name} terdegradasi`,'Musim depan bermain di Divisi 2.','direksi');moves.list.push(`⬇ ${c.name}`)}
+ for(const id of up){const c=G.clubs[id];c.league=L;c.rep=clamp(c.rep+4,55,96);money(c,'prize',2e7);for(const p of clubPlayers(id))p.mor=clamp(p.mor+10,30,100);news(`${c.name} promosi`,`Naik ke ${LEAGUES[L].name}.`,'trofi');moves.list.push(`⬆ ${c.name}`)}}
+
+/* ===== Kebugaran, ketajaman, risiko cedera ===== */
+const injureBase=Match.prototype.injure;
+Match.prototype.injure=function(pl){if(this.r()<clamp((pl.energy-55)/100,0,.35))return;return injureBase.call(this,pl)};
+const resultBase=applyResult;
+applyResult=function(f,match){resultBase(f,match);for(const T of match.teams)for(const k in T.all){const x=T.all[k];x.p.sh=Math.min(100,(x.p.sh??75)+x.mins/12)}};
+const slotBase=endSlot;
+endSlot=function(){for(const p of Object.values(G.players))if(p.lastDay!==G.day)p.sh=Math.max(50,(p.sh??75)-1.5);return slotBase()};
+/* ===== Rating line-up ===== */
+const rc=v=>`<b style="color:${v<70?'#ef4444':v<80?'#eab308':'#22c55e'}">${Math.round(v)}</b>`;
+const tacticsRated=SCREENS.tactics;
+SCREENS.tactics=()=>{const h=tacticsRated();if(G.jobless)return h;const T=tacticState(),slots=FORMATIONS[T.formation];
+ const xi=T.xi.map((id,i)=>{const p=G.players[id];return p&&slots[i]?{p,pos:slots[i].pos,fit:posFit(p,slots[i].pos)}:null}).filter(Boolean);
+ const av=l=>l.length?avg(l):0,line=n=>av(xi.filter(x=>lineOf(x.pos)===n).map(x=>x.p.o*x.fit));
+ const risk=p=>p.fit<60?'tinggi':p.fit<80?'sedang':'rendah';
+ return h+`<div class="card"><h2>Rating line-up</h2><p>Starting XI ${rc(av(xi.map(x=>x.p.o*x.fit)))} · Kiper ${rc(line(0))} · Bertahan ${rc(line(1))} · Tengah ${rc(line(2))} · Serang ${rc(line(3))}<br>Cadangan ${rc(av(T.bench.map(i=>G.players[i]?.o).filter(Boolean)))} · Kedalaman skuad ${rc(av(seniorSquad(G.userClub).map(p=>p.o).sort((a,b)=>b-a).slice(0,18)))}</p>${xi.map(({p,pos,fit})=>`<p>${pos} ${p.d} ${rc(p.o*fit)}${fit<.9?' ⚠ bukan posisinya':''}<br><small>Fit ${p.fit} · Ketajaman ${Math.round(p.sh??75)} · Risiko cedera ${risk(p)}</small></p>`).join('')}</div>`};
+
+/* ===== Riwayat POTW & TOTW ===== */
+const potwBase=potwAdd;
+potwAdd=function(match){if(G.wk&&(G.wk.day!==G.day||G.wk.year!==G.year)){const t=teamOfWeek(),b=t.best;if(b){(G.potw=G.potw||[]).push({s:G.wk.year,d:G.wk.day,b:`${b.n} (${b.c}) ${b.r.toFixed(1)}, ${b.g} gol, ${b.a} assist`,xi:t.lines.flat().map(x=>x.n).join(', ')});if(G.potw.length>40)G.potw.shift()}}potwBase(match)};
+const totwBase=SCREENS.totw;
+SCREENS.totw=()=>totwBase()+((G.potw||[]).length?`<div class="card"><h2>Riwayat</h2>${[...G.potw].reverse().map(h=>`<p><b>${h.s}/${String(h.s+1).slice(2)}, hari ke-${h.d+1}:</b> ${h.b}<br><small>Tim: ${h.xi}</small></p>`).join('')}</div>`:'');
+ACT.praise=async()=>{const side=LIVE.m.teams[LIVE.side],best=Object.values(side.all).filter(x=>x.mins>0).sort((a,b)=>b.rating-a.rating)[0];$('#praisebox').remove();if(!best)return;best.p.mor=clamp(best.p.mor+6,20,100);toast(`${best.p.d} senang dipuji.`);await saveGame('auto')};
+
+/* ===== v3: kalender harian ===== */
+const slotOff=d=>Math.round(d*(280/Math.max(1,G.cal.length-1)));
+function today(){if(G.off==null||G.offY!==G.year){G.off=G.day?slotOff(G.day):-4;G.offY=G.year}if(G.off>slotOff(G.day))G.off=slotOff(G.day);return G.off}
+const matchToday=()=>today()>=slotOff(G.day);
+const dateOff=(o,opt)=>new Date(Date.UTC(G.year,7,16+o)).toLocaleDateString('id-ID',Object.assign({timeZone:'UTC'},opt||{day:'numeric',month:'short',year:'numeric'}));
+const todayStr=()=>dateOff(today(),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const contLabel=()=>G.jobless?'Tunggu sepekan ▶':!matchToday()?'Hari berikutnya ▶':myFixture()?'Ke pertandingan ▶':'Lanjutkan ▶';
+news=function(title,body,kind){G.news.unshift({date:G.cal&&G.cal.length?dateOff(today()):'',title,body,kind});if(G.news.length>60)G.news.length=60};
+mail=function(from,subject,body,action){G.inbox.unshift({id:++G.nid,date:G.cal&&G.cal.length?dateOff(today()):'',from,subject,body,read:false,action});if(G.inbox.length>80)G.inbox.length=80};
+const nextMine=()=>G.jobless?null:nextMyFixtures(1)[0];
+function dayPlan(o){const n=nextMine();if(n&&o===slotOff(n.day))return'match';if(G.lastMatchOff!=null&&o===G.lastMatchOff+1)return'recovery';if(n&&o===slotOff(n.day)-1)return'press';return'train'}
+const PLAN={match:'⚽ Pertandingan',recovery:'🛌 Recovery pascalaga',press:'🎙️ Latihan ringan & konferensi pers',train:'🏃 Latihan'};
+function flushRec(frac){for(const p of clubPlayers(G.userClub)){if(!p.pend)continue;const v=p.pend*frac;p.fit=clamp(p.fit+v,30,100);p.pend-=v;if(p.pend<.5){p.fit=clamp(p.fit+p.pend,30,100);p.pend=0}p.fit=Math.round(p.fit)}}
+const endSlotV3=endSlot;
+endSlot=function(){const mine=G.jobless?[]:clubPlayers(G.userClub),before=mine.map(p=>p.fit),played=!G.jobless&&fixturesOn(G.day).some(f=>f.m.h===G.userClub||f.m.a===G.userClub),off=slotOff(G.day),yr=G.year;
+ G.off=off;G.offY=yr;if(played)G.lastMatchOff=off;const r=endSlotV3();
+ if(G.year===yr&&!G.jobless)mine.forEach((p,i)=>{if(p.club===G.userClub&&p.fit>before[i]){p.pend=p.fit-before[i];p.fit=before[i]}});
+ if(G.year!==yr){G.off=null;G.lastMatchOff=null;for(const p of mine)p.pend=0}return r};
+const advanceV3=advanceDay;
+advanceDay=async function(m,cb){if(!G.jobless){today();G.off=slotOff(G.day);flushRec(1)}return advanceV3(m,cb)};
+function contractWatch(){const l=seniorSquad(G.userClub).filter(p=>p.until-G.year<=1&&!p.loan&&p.o>=72).sort((a,b)=>b.o-a.o);return l.slice(0,3)}
+function dayEvents(){const c=myClub(),o=today(),plan=dayPlan(o),r=G.r;
+ const left=Math.max(1,slotOff(G.day)-o+1);flushRec(1/left);
+ if(plan==='train'&&(G.training?.focus)!=='recovery')for(const p of seniorSquad(c.id))if(!p.inj&&p.fit<100&&!p.pend)p.fit=Math.min(100,p.fit+1);
+ const sq=seniorSquad(c.id);
+ G.seenInj=G.seenInj||{};for(const p of sq){const k=p.id+'|'+G.year;if(p.inj&&!G.seenInj[k]){G.seenInj[k]=1;mail('Tim medis',`${p.d} cedera`,`${p.n}: ${p.injName||'cedera'}, perkiraan absen ${p.inj} pekan.`)}else if(!p.inj)delete G.seenInj[k];
+  const sk=k+'|s',sus=Object.keys(p.sus).length;if(sus&&!G.seenInj[sk]){G.seenInj[sk]=1;mail('Komite disiplin',`${p.d} terkena suspensi`,`${p.n} tidak bisa dimainkan di ${Object.keys(p.sus).map(x=>G.comps[x]?G.comps[x].name:x).join(', ')}.`)}else if(!sus)delete G.seenInj[sk]}
+ if(o%30===5){const l=contractWatch();if(l.length)mail('Sekretaris klub','Kontrak segera habis',l.map(p=>`${p.n} (${p.until})`).join(', ')+'. Perpanjang dari profil pemain.')}
+ if(o%28===14){const up=sq.filter(p=>G.devSnap&&G.devSnap[p.id]<p.o);if(up.length)mail('Staf pelatih','Laporan perkembangan',up.slice(0,5).map(p=>`${p.d} ${G.devSnap[p.id]}→${p.o}`).join(', '));G.devSnap=Object.fromEntries(sq.map(p=>[p.id,p.o]))}
+ if(transferWindow()&&o%9===4){const stars=sq.filter(p=>p.o>=78&&(p.listed||p.mor<60||p.until-G.year<=1||r()<.2));if(stars.length){const p=r.pick(stars),cl=Object.values(G.clubs).filter(x=>x.league&&x.id!==c.id&&x.rep>=c.rep-4&&x.tb>=p.val*.6);if(cl.length){const b=r.pick(cl);G.rumor={pid:p.id,club:b.id,off:o,y:G.year};news(`Rumor: ${b.name} mengincar ${p.n}`,`Media menyebut ${b.name} memantau situasi ${p.d} di ${c.name}.`,'transfer')}}}
+ if(plan==='press'&&!G.press&&G.preDone!==G.year+'|'+G.day){const n=nextMine();if(n){G.preDone=G.year+'|'+G.day;G.press=pressFor('pre',G.clubs[n.m.h===G.userClub?n.m.a:n.m.h]);mail('Media officer','Konferensi pers pralaga','Wartawan menunggu Anda. Jawab dari Beranda.')}}}
+function stepDay(){today();G.off++;if(!matchToday())dayEvents();else{flushRec(1);const n=nextMine();if(n&&G.preDone!==G.year+'|'+G.day&&!G.press){G.preDone=G.year+'|'+G.day;G.press=pressFor('pre',G.clubs[n.m.h===G.userClub?n.m.a:n.m.h])}}}
+ACT.continue=async()=>{if(UI.busy)return;if(G.showSummary)return ACT.nextSeason();
+ if(!G.jobless&&!matchToday()){const id=G.nid;stepDay();if(G.nid>id){const x=G.inbox[0];toast(`${x.from}: ${x.subject}`)}render();return saveGame('hari')}
+ if(!G.jobless&&myFixture())return go('prematch');await runDay()};
+ACT.toMatch=async()=>{if(UI.busy||G.jobless)return;const id=G.nid;let n=0;while(!matchToday()&&n++<60){stepDay();if(G.inbox.some(m=>m.id>id&&m.action))break}render();await saveGame('hari');if(G.nid>id)toast(`${G.nid-id} pesan baru di Kotak Masuk.`)};
+function windowDates(){const out=[];let prev=null;G.cal.forEach((s,d)=>{let r=1;for(let i=d;i>=0;i--)if(G.cal[i].t==='L'){r=G.cal[i].r;break}const w=r<=4?'musim panas':(r>=20&&r<=23)?'musim dingin':null;if(w!==prev){if(w)out.push([slotOff(d),`🔓 Bursa transfer ${w} dibuka`]);if(prev)out.push([slotOff(d)-1,`⏰ Batas akhir transfer & registrasi ${prev}`]);prev=w}});return out}
+SCREENS.calendar=()=>{if(G.jobless)return'<div class="card">Anda sedang tanpa klub.</div>';const t=today(),fx={};for(const f of nextMyFixtures(14))fx[slotOff(f.day)]=f;const win=windowDates();
+ let rows='';for(let o=t;o<t+28;o++){const f=fx[o],ev=[];if(f){const home=f.m.h===G.userClub;ev.push(`⚽ <b>${home?'vs':'di'} ${esc(clubName(home?f.m.a:f.m.h))}</b><br><span class="small mu">${esc(f.label)}</span>`)}else if(G.lastMatchOff!=null&&o===G.lastMatchOff+1)ev.push('🛌 Recovery pascalaga');else if(fx[o+1])ev.push('🎙️ Latihan ringan & konferensi pers');else ev.push('🏃 Latihan'+(G.training?.focus?` (${FOCUS[G.training.focus][0]})`:''));for(const [d,l] of win)if(d===o)ev.push(l);
+  rows+=`<div class="day${o===t?' now':''}${f?' match-d':''}"><div class="dt">${dateOff(o,{weekday:'short'})}<b>${dateOff(o,{day:'numeric'})}</b>${dateOff(o,{month:'short'})}</div><div>${ev.join('<br>')}</div></div>`}
+ const tired=seniorSquad(G.userClub).filter(p=>p.fit<80||p.inj).sort((a,b)=>a.fit-b.fit).slice(0,6),exp=contractWatch();
+ return `<h1>Kalender</h1><div class="card"><p>Hari ini <b>${todayStr()}</b> · ${PLAN[dayPlan(t)]}</p><div class="row" style="margin-top:8px"><button class="pri" data-act="continue">${contLabel()}</button>${matchToday()?'':'<button data-act="toMatch">Maju sampai hari laga</button>'}</div></div>
+ <div class="card"><h2>Perlu perhatian</h2><p class="small">Kondisi: ${tired.length?tired.map(p=>`${esc(p.d)} ${p.inj?'🩹':Math.round(p.fit)+'%'}`).join(', '):'semua bugar'}</p><p class="small">Kontrak habis: ${exp.length?exp.map(p=>esc(p.d)).join(', '):'tidak ada yang mendesak'}</p></div><div class="card"><h2>28 hari ke depan</h2>${rows}</div>`};
+NAV[0][1].splice(1,0,['calendar','Kalender']);
+
+/* ===== v3: konferensi pers ===== */
+const E=(mor,conf,media,fans,rel,extra)=>Object.assign({mor,conf,media,fans,rel},extra||{});
+const PQ={
+pre:[
+ ['prep',x=>1,x=>`Bagaimana persiapan tim menghadapi ${x.o}?`,[['Optimistis: kami dalam kondisi sangat baik.',E(2,0,2,2,1)],['Rendah hati: masih ada yang harus dibenahi.',E(0,1,1,0,0)],['Hindari: kita lihat saja di lapangan.',E(0,0,-2,-1,0)]]],
+ ['win',x=>1,x=>`Apakah Anda yakin bisa mengalahkan ${x.o}?`,[['Keyakinan penuh pada skuad ini.',E(3,0,2,2,2,{risk:1})],['Hormati lawan: mereka tim yang bagus.',E(0,1,1,0,0)],['Tekan lawan: beban ada di pundak mereka.',E(1,0,3,1,0,{risk:1})]]],
+ ['title',x=>x.pos<=3&&x.round>=20,x=>`Anda di posisi ${x.pos}. Apakah laga ini penentu gelar?`,[['Target kami jelas: juara.',E(2,-1,3,4,1,{risk:1})],['Fokus satu laga demi satu laga.',E(1,2,0,0,1)],['Tekanan ada pada pesaing kami.',E(1,0,2,2,0)]]],
+ ['releg',x=>x.pos>x.n-4&&x.round>=8,x=>`Posisi ${x.pos} dari ${x.n}. Apakah tim tertekan?`,[['Lindungi pemain: tanggung jawab ada di saya.',E(5,-1,1,1,3)],['Tegas: semua harus bangkit sekarang.',E(-1,2,1,1,-2)],['Hindari pertanyaan.',E(0,-2,-3,-2,0)]]],
+ ['rival',x=>x.derby,x=>`Ini laga melawan rival ${x.o}. Pesan untuk suporter?`,[['Kami akan bertarung demi kalian.',E(3,0,2,6,1)],['Ini cuma tiga poin seperti biasa.',E(0,0,-1,-5,0)],['Rival yang harus khawatir.',E(2,0,3,3,0,{risk:1})]]],
+ ['fit',x=>x.hurt,x=>`Bagaimana kondisi ${x.hurt.d}?`,[['Lindungi pemain: kami tidak akan memaksanya.',E(2,0,0,0,3)],['Ia pemain penting, kami berharap ia siap.',E(0,0,1,1,0)],['Saya tidak mau membahas kondisi pemain.',E(0,0,-2,0,1)]]],
+ ['rot',x=>x.tired>=3,x=>`Jadwal padat dan beberapa pemain terlihat lelah. Akan rotasi?`,[['Yakin pada pelapis: mereka siap.',E(3,0,1,0,2)],['Tim terbaik tetap bermain.',E(-1,0,0,1,-1)],['Kami putuskan setelah latihan.',E(0,0,0,0,0)]]],
+ ['rumor',x=>x.rumor,x=>`Bagaimana tanggapan Anda soal rumor ${x.rumor.b} mengincar ${x.rumor.p.d}?`,x=>[['Ia tidak dijual.',E(1,0,1,4,3,{pid:x.rumor.p.id,pm:8})],['Semua pemain punya harga.',E(-1,1,1,-4,-3,{pid:x.rumor.p.id,pm:-10})],['Saya tidak menanggapi rumor.',E(0,0,-1,0,0)]]],
+ ['sack',x=>x.conf<40,x=>`Apakah posisi Anda sedang terancam?`,[['Saya fokus bekerja dan yakin pada tim.',E(1,2,1,0,1)],['Itu urusan direksi.',E(0,-2,-1,-1,0)],['Sampaikan target: hasil akan segera datang.',E(0,3,2,2,0,{risk:1})]]],
+ ['opp',x=>1,x=>`Apa pendapat Anda tentang ${x.o}?`,[['Hormati lawan: mereka terorganisasi baik.',E(0,0,2,0,0)],['Kami tahu titik lemah mereka.',E(2,0,2,1,0,{risk:1})],['Kami hanya memikirkan diri sendiri.',E(1,0,-1,0,1)]]]],
+post:[
+ ['happy',x=>x.res>0,x=>`Menang ${x.score} atas ${x.o}. Puas dengan performanya?`,[['Puji para pemain.',E(4,1,1,2,3)],['Masih bisa lebih baik.',E(-1,2,1,0,-1)],['Kemenangan ini buah rencana taktik.',E(0,2,2,1,-1)]]],
+ ['lost',x=>x.res<0,x=>`Kalah ${x.score} dari ${x.o}. Apa respons Anda?`,[['Saya yang bertanggung jawab.',E(4,-1,3,0,4)],['Pemain di bawah standar.',E(-6,2,1,-1,-6)],['Kami akan bangkit di laga berikutnya.',E(1,0,0,1,1)]]],
+ ['drew',x=>x.res===0,x=>`Imbang ${x.score} melawan ${x.o}. Poin yang cukup?`,[['Semangat tim luar biasa.',E(3,0,0,1,2)],['Dua poin terbuang.',E(-2,1,2,1,-1)],['Hasil yang adil.',E(0,0,1,0,0)]]],
+ ['blank',x=>x.gf===0,x=>`Mengapa tim gagal mencetak gol?`,[['Penyelesaian akhir harus diasah.',E(-2,1,1,0,-1)],['Lindungi pemain: peluang akan datang.',E(2,0,0,0,2)],['Kiper lawan sedang luar biasa.',E(0,-1,-1,0,0)]]],
+ ['star',x=>x.best,x=>`Bagaimana penampilan ${x.best.d} hari ini?`,x=>[['Luar biasa, ia layak dipuji.',E(1,0,1,2,1,{pid:x.best.id,pm:7})],['Bagus, tapi ini kerja tim.',E(2,0,0,0,1)],['Ia bisa memberi lebih.',E(0,0,1,-1,-1,{pid:x.best.id,pm:-5})]]],
+ ['poor',x=>x.worst,x=>`Apakah Anda kecewa dengan ${x.worst.d}?`,x=>[['Lindungi pemain: ia tetap kami percaya.',E(1,0,0,0,2,{pid:x.worst.id,pm:6})],['Ya, standarnya harus naik.',E(0,1,2,0,-3,{pid:x.worst.id,pm:-9})],['Tidak akan saya bahas di depan media.',E(0,0,-1,0,1)]]],
+ ['ref',x=>x.cards>=3,x=>`Apakah wasit memengaruhi hasil?`,[['Keputusannya merugikan kami.',E(2,-3,3,2,1)],['Wasit sudah bekerja baik.',E(0,2,0,0,0)],['Kami harus lebih disiplin.',E(-1,2,1,0,-1)]]],
+ ['tac',x=>x.res<=0,x=>`Apakah taktik akan diubah?`,[['Ya, kami evaluasi pendekatannya.',E(0,1,1,1,0)],['Rencananya benar, eksekusinya yang kurang.',E(-2,0,0,0,-2)],['Saya percaya pada cara bermain kami.',E(2,0,0,0,1)]]],
+ ['race',x=>x.res>0&&x.pos<=3&&x.round>=20,x=>`Seberapa penting kemenangan ini untuk gelar?`,[['Sangat penting, kami mengincar juara.',E(2,-1,2,4,1)],['Jalan masih panjang.',E(1,2,0,0,0)],['Biarkan pesaing yang khawatir.',E(1,0,3,2,0,{risk:1})]]]]};
+const DERBY=[['ars','tot'],['liv','eve'],['liv','mun'],['mci','mun'],['che','tot'],['che','ars'],['new','sun'],['rma','bar'],['rma','atm'],['ath','rso'],['sev','bet'],['bar','esp'],['int','mil'],['rom','laz'],['juv','tor'],['juv','int'],['bvb','bay'],['psg','mar'],['mar','lyo'],['bre29','ren'],['nan','ren']];
+const isDerby=(a,b)=>DERBY.some(d=>d.includes(a)&&d.includes(b));
+function matchCtx(opp){const c=myClub(),comp=G.comps[c.league],order=sortTable(comp.table),sq=seniorSquad(c.id),f=nextMine(),slot=G.cal[Math.min(G.day,G.cal.length-1)];
+ let streak=0;for(const x of comp.table[c.id].form.slice().reverse()){if(x==='L'||x==='K')streak++;else break}
+ const ru=G.rumor&&G.rumor.y===G.year&&today()-G.rumor.off<21&&G.players[G.rumor.pid]&&G.players[G.rumor.pid].club===c.id?{p:G.players[G.rumor.pid],b:G.clubs[G.rumor.club].name}:null;
+ return{o:opp.name,pos:order.indexOf(c.id)+1,n:order.length,round:leagueRound(),conf:c.conf,derby:isDerby(c.id,opp.id),final:!!(f&&/Final$/.test(f.label)&&!/Semi/i.test(f.label)),streak,gap:c.rep-opp.rep,hurt:sq.filter(p=>p.inj&&p.o>=76).sort((a,b)=>b.o-a.o)[0],tired:sq.filter(p=>p.fit<78).length,rumor:ru}}
+function buildPress(kind,opp){const x=matchCtx(opp);if(kind!=='pre'){const r=G.reports[0];const me=r?(r.home===myClub().name?0:1):0;x.res=kind==='win'?1:kind==='loss'?-1:0;x.gf=r?(me?r.as:r.hs):1;x.score=r?`${r.hs}-${r.as}`:'';
+  const lm=G.lastMatchInfo||{};x.best=lm.best&&G.players[lm.best];x.worst=lm.worst&&G.players[lm.worst];x.cards=lm.cards||0}
+ G.asked=G.asked||[];const pool=PQ[kind==='pre'?'pre':'post'].filter(q=>q[1](x));const fresh=pool.filter(q=>!G.asked.includes(q[0]));
+ const special=q=>!['prep','win','opp','happy','lost','drew'].includes(q[0])?0:1;
+ const list=(fresh.length>=3?fresh:pool).map(q=>[q,special(q)+G.r()]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(y=>y[0]);
+ G.asked=list.map(q=>q[0]).concat(G.asked).slice(0,7);
+ const media=['Radio Lapangan','Harian Bola','TV Stadion','Portal Tribun','Majalah Garis Tepi'];
+ return list.map((q,i)=>({id:q[0],kind,opp:x.o,q:`🎙️ ${G.r.pick(media)} (${i+1}/${list.length}): ${q[2](x)}`,a:typeof q[3]==='function'?q[3](x):q[3]}))}
+pressFor=function(kind,opp){const l=buildPress(kind,opp);G.pq=l.slice(1);return l[0]||null};
+answerPress=function(i){const p0=G.press,e=p0.a[i][1],c=myClub(),m=G.manager;const hit=e.risk&&G.r()<.3;
+ for(const p of seniorSquad(c.id))p.mor=clamp(p.mor+Math.round((e.mor||0)*.7),10,100);if(e.pid&&G.players[e.pid])G.players[e.pid].mor=clamp(G.players[e.pid].mor+e.pm,10,100);
+ c.conf=clamp(c.conf+(e.conf||0)-(hit?2:0),0,100);m.media=clamp((m.media??50)+(e.media||0),0,100);m.fans=clamp((m.fans??55)+(e.fans||0),0,100);m.rel=clamp((m.rel??55)+(e.rel||0),0,100);m.rep=clamp(m.rep+(e.media||0)*.08,1,99);
+ (G.pressLog=G.pressLog||[]).unshift({date:dateOff(today()),q:p0.q,a:p0.a[i][0]});if(G.pressLog.length>30)G.pressLog.length=30;
+ if(Math.abs(e.media||0)>=3||Math.abs(e.fans||0)>=4)news((e.fans||0)<0?'Suporter kecewa dengan ucapan manajer':(e.media||0)<0?'Media mengkritik manajer':'Komentar manajer jadi sorotan',`${m.name}: "${p0.a[i][0]}"`,'direksi');
+ G.press=(G.pq||[]).shift()||null;const w=v=>v>0?'naik':v<0?'turun':'tetap';
+ return `Moral ${w(e.mor)}, direksi ${w(e.conf)}, media ${w(e.media)}, fans ${w(e.fans)}.`};
+const afterV3=afterUserMatch;
+afterUserMatch=function(f,match){const me=f.m.h===G.userClub?0:1,T=match.teams[me],l=Object.values(T.all).filter(x=>x.mins>=30).sort((a,b)=>b.rating-a.rating);
+ G.lastMatchInfo={best:l[0]&&l[0].p.id,worst:l.length&&l[l.length-1].rating<6.2?l[l.length-1].p.id:null,cards:T.stats.yc+T.stats.rc};
+ const res=Math.sign(T.score-match.teams[1-me].score),m=G.manager,opp=G.clubs[me?f.m.h:f.m.a];
+ m.fans=clamp((m.fans??55)+res*(isDerby(G.userClub,opp.id)?7:3),0,100);G.press=null;afterV3(f,match);
+ const q=buildPress(res>0?'win':res<0?'loss':'draw',opp);if(q[0]&&G.reports.length){G.press=q[0];G.pq=q.slice(1)}};
+const homeV3=SCREENS.home;
+SCREENS.home=()=>{let h=homeV3();if(G.jobless)return h;const m=G.manager;return `<div class="card"><div class="row between"><span>📅 <b>${todayStr()}</b><br><span class="small mu">${PLAN[dayPlan(today())]}</span></span><button data-act="go" data-id="calendar">Kalender</button></div><p class="small mu" style="margin-top:6px">Fans ${Math.round(m.fans??55)} · Media ${Math.round(m.media??50)} · Hubungan pemain ${Math.round(m.rel??55)}</p></div>`+h};
+
+/* ===== v3: team talk ===== */
+TALKS.push('Tegaskan standar');
+const PRE_EFF=[ /* Motivasi, Tenang, Tuntut menang, Bakar semangat, Waspada, Tegaskan */
+ x=>x.streak>=2||Math.abs(x.gap)<=4,x=>x.gap<-4||x.final||(x.pos>x.n-4&&x.round>=20),x=>x.gap>4,x=>x.derby||x.final,x=>x.gap<-4||(x.gap>6&&x.streak===0&&x.pos<=3),x=>(x.pos<=3&&x.round>=15)||x.gap>8];
+function squadReact(players,good,tone){let s=0;for(const p of players){const lead=p.a[A.lea],comp=p.a[A.com],agg=p.a[A.agg];let v=good?3:-2;
+  if(tone==='hard')v+=agg>70||lead>75?1:comp<60?-3:-1;if(tone==='soft')v+=comp<65?2:0;if(tone==='fire')v+=agg>72?2:comp<55?-2:0;
+  if((G.manager.rel??55)<35)v-=2;else if((G.manager.rel??55)>75)v+=1;p.mor=clamp(p.mor+v,10,100);s+=v}return players.length?s/players.length:0}
+const talkNote=a=>a>2?'Pemain sangat terbakar semangatnya.':a>0?'Pemain merespons positif.':a>-1.5?'Reaksi ruang ganti datar.':'Pemain tampak terbebani.';
+function logTalk(when,what,a){(G.talkLog=G.talkLog||[]).unshift({date:dateOff(today()),when,what,note:talkNote(a)});if(G.talkLog.length>30)G.talkLog.length=30;G.manager.rel=clamp((G.manager.rel??55)+(a>0?1:-2),0,100)}
+ACT.talk=async d=>{const k=+d,n=nextMine();if(!n||!matchToday()||(G.talk&&G.talk.day===G.day&&G.talk.y===G.year))return;const m=n.m,opp=G.clubs[m.h===G.userClub?m.a:m.h],x=matchCtx(opp);
+ const good=!!PRE_EFF[k](x),a=squadReact(seniorSquad(G.userClub),good,['', 'soft','hard','fire','soft','hard'][k]);
+ G.talk={day:G.day,y:G.year,k,f:clamp(1+a*.008,.97,1.035)};logTalk('Pra-laga',TALKS[k],a);toast(talkNote(a));render();await saveGame('auto')};
+SAY.splice(0,SAY.length,'Puji performa','Motivasi','Tegur','Tenangkan','Minta lebih','Ubah pendekatan','Instruksi khusus');
+ACT.htalk=id=>{const k=+id,d=myDiff(),T=LIVE.m.teams[LIVE.side],tired=avg(T.on.map(p=>p.energy))<70;
+ const good=[d>0,d===0||d===-1,d<-1,d<0||tired,d===0||d===1,d<0,d>0||tired][k];
+ const a=squadReact(T.on.map(p=>p.p),good,k===2?'hard':k===3?'soft':k===1?'fire':'');for(const pl of T.on)pl.mod*=clamp(1+a*.008+(pl.p.mor<45?-.01:0),.96,1.04);
+ if(k===5){T.tactic.mentality=clamp(T.tactic.mentality+(d<0?1:-1),0,5)}if(k===6){if(d>0){T.tactic.tempo=0;T.tactic.timeWaste=1}else{T.tactic.press=Math.min(2,T.tactic.press+1)}}
+ logTalk('Jeda',SAY[k],a);$('#talkbox').remove();LIVE.paused=false;toast(talkNote(a)+(k===5?' Mentalitas disesuaikan.':k===6?' Instruksi diterapkan.':''))};
+const POST=['Puji tim','Apresiasi performa','Tegur performa buruk','Tenangkan','Motivasi','Rayakan kemenangan','Kita harus kejar target','Tanpa komentar'];
+ACT.ptalk=async id=>{const k=+id,d=myDiff(),c=myClub(),pos=sortTable(G.comps[c.league].table).indexOf(c.id)+1;
+ const good=[d>=0,d>0||(d===0),d<0,d<0,d===0,d>0,pos>6&&d<=0,false][k];
+ const a=k===7?0:squadReact(seniorSquad(G.userClub),good,k===2||k===6?'hard':k===3?'soft':k===5?'fire':'');logTalk('Pasca-laga',POST[k],a);
+ $('#talkbox').remove();$('.match .scorebar').insertAdjacentHTML('afterend','<div class="card" id="praisebox"><button data-act="praise">Puji pemain terbaik</button></div>');toast(talkNote(a));await saveGame('auto')};
+talkBox=(title,act)=>`<div class="card" id="talkbox"><h2>${title}</h2>${(act==='ptalk'?POST:SAY).map((x,i)=>`<button data-act="${act}" data-id="${i}">${x}</button> `).join('')}</div>`;
+
+/* ===== v3: line-up & set piece ===== */
+function assignXI(i,pid){const T=myClub().tactics,p=G.players[pid],old=T.xi[i];UI.bsel=null;UI.tsel=null;if(!p||old===pid){render();return}
+ const j=T.xi.indexOf(pid);if(j<0&&!available(p,myClub().league)){toast(`${p.d} tidak bisa dimainkan.`);render();return}
+ if(j>=0){T.xi[j]=old}else{const b=T.bench.indexOf(pid);if(b>=0){if(old)T.bench[b]=old;else T.bench.splice(b,1)}}T.xi[i]=pid;render();saveGame()}
+let benchDrag=null,benchMoved=false;
+const slotAt=(e)=>{const svg=$('#tpitch');if(!svg)return -1;const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*68,y=(e.clientY-r.top)/r.height*100;let best=-1,bd=10;FORMATIONS[myClub().tactics.formation].forEach((s,i)=>{const d=Math.hypot(x-(6+s.y*.56),y-(93-s.x*1.06));if(d<bd){bd=d;best=i}});return best};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-bench]');if(!b)return;benchDrag={id:b.dataset.bench,x:e.clientX,y:e.clientY,el:null,label:b.textContent};benchMoved=false});
+document.addEventListener('pointermove',e=>{const d=benchDrag;if(!d)return;if(!d.el&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.el=document.createElement('div');d.el.className='ghost';d.el.textContent=d.label;document.body.appendChild(d.el);benchMoved=true}if(d.el){d.el.style.left=e.clientX+'px';d.el.style.top=e.clientY+'px'}});
+document.addEventListener('pointerup',e=>{const d=benchDrag;benchDrag=null;if(!d||!d.el)return;d.el.remove();const i=slotAt(e);if(i>=0)assignXI(i,d.id);setTimeout(()=>benchMoved=false,50)});
+document.addEventListener('pointercancel',()=>{if(benchDrag&&benchDrag.el)benchDrag.el.remove();benchDrag=null});
+ACT.bchip=id=>{if(benchMoved)return;if(UI.tsel!=null)return assignXI(UI.tsel,id);UI.bsel=UI.bsel===id?null:id;render()};
+ACT.luSave=()=>{const T=myClub().tactics;G.savedXI={club:G.userClub,formation:T.formation,xi:[...T.xi],bench:[...T.bench],roles:[...T.roles]};toast('Line-up disimpan.');saveGame()};
+ACT.luLoad=()=>{const s=G.savedXI,T=myClub().tactics;if(!s||s.club!==G.userClub)return toast('Belum ada line-up tersimpan.');T.formation=s.formation;T.xi=[...s.xi];T.bench=[...s.bench];T.roles=[...s.roles];UI.tsel=UI.bsel=null;render();saveGame()};
+ACT.luReset=()=>{const T=myClub().tactics;T.roles=FORMATIONS[T.formation].map(s=>DEFAULT_ROLE[s.pos]);ACT.autoXI()};
+delete SP.fk;Object.assign(SP,{fkL:'Tendangan bebas kiri',fkR:'Tendangan bebas kanan',tgt:'Target sundulan',mark:'Penjaga set piece lawan'});
+const SP_KEY={pen:p=>p.a[A.fin]+p.a[A.com],fkL:p=>p.a[A.lon]+p.a[A.tec],fkR:p=>p.a[A.lon]+p.a[A.tec],corL:p=>p.a[A.cro]+p.a[A.tec],corR:p=>p.a[A.cro]+p.a[A.tec],tgt:p=>p.a[A.hea]+p.a[A.jum],mark:p=>p.a[A.hea]+p.a[A.jum]+p.a[A.mar],cap:p=>p.a[A.lea]*2+p.a[A.com],vc:p=>p.a[A.lea]*2+p.a[A.com],tc:p=>p.a[A.lea]*2+p.a[A.com]};
+const tacticsV3=SCREENS.tactics;
+SCREENS.tactics=()=>{let h=tacticsV3();if(G.jobless)return h;const T=myClub().tactics;
+ const bench=`<p class="small mu" style="margin:8px 0 4px">Cadangan: seret ke lapangan, atau ketuk pemain lalu ketuk posisi.</p><div class="bench">${T.bench.map(id=>{const p=G.players[id];return p?`<button data-act="bchip" data-id="${id}" data-bench="${id}" class="${UI.bsel===id?'on':''}">${esc(p.d)} <small>${p.pos} ${p.o}</small></button>`:''}).join('')}</div><div class="row"><button class="sm" data-act="luSave">Simpan line-up</button><button class="sm" data-act="luLoad">Muat tersimpan</button><button class="sm" data-act="luReset">Reset</button></div>`;
+ h=h.replace('</svg>','</svg>'+bench);
+ const sq=seniorSquad(G.userClub);for(const k in SP){const list=[...sq].sort((a,b)=>SP_KEY[k](b)-SP_KEY[k](a));const re=new RegExp(`(<select onchange="setSp\\('${k}',this\\.value\\)"><option value="">Otomatis</option>)[\\s\\S]*?</select>`);h=h.replace(re,(m,a)=>a+list.map(p=>`<option value="${p.id}" ${G.sp&&G.sp[k]===p.id?'selected':''}>${esc(p.n)}</option>`).join('')+'</select>')}
+ return h};
+Match.prototype.spOf=function(T,key){const sp=(T.i?this.cfg.away:this.cfg.home).sp;return sp&&T.on.find(p=>p.p.id===sp[key])};
+
+/* ===== v3: klub, kartu, divisi 2 ===== */
+const statsV3=statBoards;
+statBoards=function(comp){const list=(t,i)=>`<div class="card"><h2>${t}</h2>${table(['#','Pemain','Klub',''],leaders(comp,i,10).map((p,n)=>`<tr><td>${n+1}</td><td>${pLink(p)}</td><td>${G.clubs[p.club]?G.clubs[p.club].short:''}</td><td><b>${p.st[comp][i]}</b></td></tr>`))}</div>`;
+ return statsV3(comp)+`<div class="grid">${list('Kartu kuning',13)}${list('Kartu merah',14)}</div>`};
+lgTabs=(cur,act='lg')=>`<div class="tabs">${Object.keys(LEAGUES).concat(Object.keys(LEAGUES).map(L=>L+'2').filter(k=>G.comps[k])).map(k=>`<button data-act="${act}" data-id="${k}" class="${cur===k?'on':''}">${LEAGUES[k].name}</button>`).join('')}</div>`;
+const tableV3=SCREENS.table;
+SCREENS.table=()=>{const L=curLeague(),d2=L.endsWith('2'),n=G.comps[L].ids?G.comps[L].ids.length:Object.keys(G.comps[L].table).length;let h=tableV3();
+ h=h.replace(/Biru: Champions League[^<]*(?=<\/p>)/,d2?'Hijau: promosi langsung · Emas: playoff promosi.':`Biru: Champions League · Emas: Europa League · Garis merah: degradasi. Urutan: poin, selisih gol, gol memasukkan.`);
+ return h.replace('<div class="card">',`<div class="card ${d2?'zone-up':n===18?'zone-d2':'zone-d3'}">`)};
+const clubV3=SCREENS.club;
+SCREENS.club=()=>{const id=UI.args.id||G.userClub,c=G.clubs[id],comp=c.league&&G.comps[c.league],r=comp&&comp.table[id];let h=clubV3();if(!r)return h;
+ return h+`<div class="card"><h2>Statistik musim ini</h2><div class="kpis">${kpi('Posisi',sortTable(comp.table).indexOf(id)+1)}${kpi('Main',r.p)}${kpi('M-S-K',`${r.w}-${r.d}-${r.l}`)}${kpi('Gol',`${r.gf}-${r.ga}`)}${kpi('Selisih',r.gf-r.ga)}${kpi('Poin',r.pts)}</div></div>`};
+const mgrV3=SCREENS.manager;
+SCREENS.manager=()=>mgrV3()+`<div class="card"><h2>Riwayat konferensi pers</h2>${(G.pressLog||[]).slice(0,10).map(x=>`<p class="small"><span class="mu">${x.date}</span><br>${esc(x.q)}<br><b>${esc(x.a)}</b></p>`).join('')||'<p class="mu small">Belum ada.</p>'}</div><div class="card"><h2>Riwayat team talk</h2>${(G.talkLog||[]).slice(0,10).map(x=>`<p class="small">${x.date} · ${x.when}: <b>${esc(x.what)}</b> — ${x.note}</p>`).join('')||'<p class="mu small">Belum ada.</p>'}</div>`;
+
+/* ===== v3: gerakan 2D ===== */
+const applyV3=applyFrame;
+applyFrame=function(fr){const L=LIVE;applyV3(fr);const svg=$('#lpitch');if(!svg||!L.bto)return;
+ if(!svg.querySelector('#lshadow')){const mk=(id,attr)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','ellipse');e.id=id;for(const k in attr)e.setAttribute(k,attr[k]);svg.insertBefore(e,svg.querySelector('#lplayers'));return e};mk('lshadow',{rx:1.1,ry:.6,fill:'#0007'});mk('lring',{rx:3.1,ry:3.1,fill:'none',stroke:'#fff','stroke-width':.35})}
+ const type=fr.type,b=L.bto,keys=Object.keys(L.pos),att=fr.side+':',def=(1-fr.side)+':';
+ L.air=['cross','long','corner','miss','through','clear'].includes(type)?(type==='through'?.3:1):0;
+ L.travel=['shot','goal','save','miss','penalty'].includes(type)?.3:type==='dribble'?.95:.6;
+ const gkKey=keys.find(k=>k.startsWith(def)&&fr.P[1-fr.side].some(p=>p.gk&&def+p.id===k));
+ if(gkKey&&['shot','goal','save','miss'].includes(type)){const o=L.pos[gkKey];o.tx=clamp(type==='goal'?b.x+(b.x<34?5:-5):b.x,28,40);o.dive=1}
+ if(type==='goal'){const cx=b.x<34?9:59,cy=b.y<52?9:96;let i=0;for(const k of keys)if(k.startsWith(att)&&k!==att+(fr.P[fr.side].find(p=>p.gk)||{}).id){const o=L.pos[k],an=i++*.75;o.tx=cx+Math.cos(an)*(2+i*.45);o.ty=cy+Math.sin(an)*(2+i*.45)}}
+ L.carrier=null;if(['pass','long','through','dribble','cross','freekick','corner','kickoff','danger','counter'].includes(type)){let best=1e9;for(const k of keys){if(!k.startsWith(att))continue;const o=L.pos[k],d=Math.hypot(o.tx-b.x,o.ty-b.y);if(d<best){best=d;L.carrier=k}}
+  if(L.carrier&&best<22){const o=L.pos[L.carrier];o.tx=b.x;o.ty=b.y}else L.carrier=null}};
+function animate2d(L,dt){const step=Math.min(.05,dt*L.speed/1000);L.clk=(L.clk||0)+step;const K=38,D=2*Math.sqrt(K)*.92;let i=0;
+ for(const key in L.pos){const o=L.pos[key];i++;if(o.tx===undefined)continue;
+  const wx=o.tx+Math.sin(L.clk*2.1+i*1.7)*.55,wy=o.ty+Math.cos(L.clk*1.6+i*2.3)*.7;
+  o.vx=(o.vx||0)+((wx-o.x)*K-(o.vx||0)*D)*step;o.vy=(o.vy||0)+((wy-o.y)*K-(o.vy||0)*D)*step;
+  const v=Math.hypot(o.vx,o.vy);if(v>48){o.vx*=48/v;o.vy*=48/v}o.x+=o.vx*step;o.y+=o.vy*step;
+  o.el.setAttribute('transform',`translate(${o.x.toFixed(2)} ${o.y.toFixed(2)})`)}
+ const ball=$('#lball');if(!L.bto||!ball)return;const t=Math.min(1,L.timer/((L.wait||500)*(L.travel||.6))),e=1-Math.pow(1-t,1.7);
+ let x=L.bfrom.x+(L.bto.x-L.bfrom.x)*e,y=L.bfrom.y+(L.bto.y-L.bfrom.y)*e;const c=L.carrier&&L.pos[L.carrier];
+ if(c&&t>=1){const dir=c.vy<-1?-1:c.vy>1?1:0;x=c.x+1.7;y=c.y+dir*1.5+1}
+ const h=(L.air||0)*Math.sin(Math.PI*t)*Math.min(1,Math.hypot(L.bto.x-L.bfrom.x,L.bto.y-L.bfrom.y)/30);
+ ball.setAttribute('cx',x.toFixed(2));ball.setAttribute('cy',(y-h*5).toFixed(2));ball.setAttribute('r',(1.25+h*.8).toFixed(2));
+ const sh=$('#lshadow'),ring=$('#lring');if(sh){sh.setAttribute('cx',x.toFixed(2));sh.setAttribute('cy',(y+.9).toFixed(2))}
+ if(ring){ring.style.display=c?'':'none';if(c){ring.setAttribute('cx',c.x.toFixed(2));ring.setAttribute('cy',c.y.toFixed(2))}}
+ L.ballNow={x,y}}
 </script>
 </body>
 </html>
