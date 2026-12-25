@@ -1,0 +1,208 @@
+Taruh file PNG di folder ini dengan nama persis seperti di kanan.
+
+
+== ENG ==
+Arsenal  ->  arsenal.png
+Aston Villa  ->  aston-villa.png
+Bournemouth  ->  bournemouth.png
+Brentford  ->  brentford.png
+Brighton & Hove Albion  ->  brighton-hove-albion.png
+Burnley  ->  burnley.png
+Chelsea  ->  chelsea.png
+Crystal Palace  ->  crystal-palace.png
+Everton  ->  everton.png
+Fulham  ->  fulham.png
+Leeds United  ->  leeds-united.png
+Liverpool  ->  liverpool.png
+Manchester City  ->  manchester-city.png
+Manchester United  ->  manchester-united.png
+Newcastle United  ->  newcastle-united.png
+Nottingham Forest  ->  nottingham-forest.png
+Sunderland  ->  sunderland.png
+Tottenham Hotspur  ->  tottenham-hotspur.png
+West Ham United  ->  west-ham-united.png
+Wolverhampton Wanderers  ->  wolverhampton-wanderers.png
+
+== ENG2 ==
+Birmingham City  ->  birmingham-city.png
+Blackburn Rovers  ->  blackburn-rovers.png
+Bristol City  ->  bristol-city.png
+Coventry City  ->  coventry-city.png
+Hull City  ->  hull-city.png
+Ipswich Town  ->  ipswich-town.png
+Leicester City  ->  leicester-city.png
+Middlesbrough  ->  middlesbrough.png
+Millwall  ->  millwall.png
+Norwich City  ->  norwich-city.png
+Preston  ->  preston.png
+QPR  ->  qpr.png
+Sheffield United  ->  sheffield-united.png
+Southampton  ->  southampton.png
+Stoke City  ->  stoke-city.png
+Swansea City  ->  swansea-city.png
+Watford  ->  watford.png
+West Bromwich  ->  west-bromwich.png
+
+== ESP ==
+Athletic Club  ->  athletic-club.png
+Atlético Madrid  ->  atletico-madrid.png
+Celta de Vigo  ->  celta-de-vigo.png
+Deportivo Alavés  ->  deportivo-alaves.png
+Elche  ->  elche.png
+Espanyol  ->  espanyol.png
+FC Barcelona  ->  fc-barcelona.png
+Getafe  ->  getafe.png
+Girona  ->  girona.png
+Levante  ->  levante.png
+Osasuna  ->  osasuna.png
+Rayo Vallecano  ->  rayo-vallecano.png
+RCD Mallorca  ->  rcd-mallorca.png
+Real Betis  ->  real-betis.png
+Real Madrid  ->  real-madrid.png
+Real Oviedo  ->  real-oviedo.png
+Real Sociedad  ->  real-sociedad.png
+Sevilla  ->  sevilla.png
+Valencia  ->  valencia.png
+Villarreal  ->  villarreal.png
+
+== ESP2 ==
+Albacete  ->  albacete.png
+Almería  ->  almeria.png
+Burgos  ->  burgos.png
+Cádiz  ->  cadiz.png
+Castellón  ->  castellon.png
+Córdoba  ->  cordoba.png
+Deportivo La Coruña  ->  deportivo-la-coruna.png
+Eibar  ->  eibar.png
+Granada  ->  granada.png
+Huesca  ->  huesca.png
+Las Palmas  ->  las-palmas.png
+Leganés  ->  leganes.png
+Málaga  ->  malaga.png
+Mirandés  ->  mirandes.png
+Racing Santander  ->  racing-santander.png
+Real Valladolid  ->  real-valladolid.png
+Real Zaragoza  ->  real-zaragoza.png
+Sporting Gijón  ->  sporting-gijon.png
+
+== FRA ==
+AJ Auxerre  ->  aj-auxerre.png
+Angers SCO  ->  angers-sco.png
+AS Monaco  ->  as-monaco.png
+FC Lorient  ->  fc-lorient.png
+FC Metz  ->  fc-metz.png
+FC Nantes  ->  fc-nantes.png
+Le Havre AC  ->  le-havre-ac.png
+LOSC Lille  ->  losc-lille.png
+OGC Nice  ->  ogc-nice.png
+Olympique de Marseille  ->  olympique-de-marseille.png
+Olympique Lyonnais  ->  olympique-lyonnais.png
+Paris FC  ->  paris-fc.png
+Paris Saint-Germain  ->  paris-saint-germain.png
+RC Lens  ->  rc-lens.png
+RC Strasbourg  ->  rc-strasbourg.png
+Stade Brestois  ->  stade-brestois.png
+Stade Rennais  ->  stade-rennais.png
+Toulouse FC  ->  toulouse-fc.png
+
+== FRA2 ==
+Amiens  ->  amiens.png
+Annecy  ->  annecy.png
+Bastia  ->  bastia.png
+Boulogne  ->  boulogne.png
+Clermont  ->  clermont.png
+Dunkerque  ->  dunkerque.png
+Grenoble  ->  grenoble.png
+Guingamp  ->  guingamp.png
+Laval  ->  laval.png
+Le Mans  ->  le-mans.png
+Montpellier  ->  montpellier.png
+Nancy  ->  nancy.png
+Pau  ->  pau.png
+Red Star  ->  red-star.png
+Reims  ->  reims.png
+Rodez  ->  rodez.png
+Saint-Étienne  ->  saint-etienne.png
+Troyes  ->  troyes.png
+
+== GER ==
+1. FC Heidenheim  ->  1-fc-heidenheim.png
+1. FC Köln  ->  1-fc-koln.png
+Bayer Leverkusen  ->  bayer-leverkusen.png
+Bayern München  ->  bayern-munchen.png
+Borussia Dortmund  ->  borussia-dortmund.png
+Borussia Mönchengladbach  ->  borussia-monchengladbach.png
+Eintracht Frankfurt  ->  eintracht-frankfurt.png
+FC Augsburg  ->  fc-augsburg.png
+FC St. Pauli  ->  fc-st-pauli.png
+Hamburger SV  ->  hamburger-sv.png
+Mainz 05  ->  mainz-05.png
+RB Leipzig  ->  rb-leipzig.png
+SC Freiburg  ->  sc-freiburg.png
+TSG Hoffenheim  ->  tsg-hoffenheim.png
+Union Berlin  ->  union-berlin.png
+VfB Stuttgart  ->  vfb-stuttgart.png
+VfL Wolfsburg  ->  vfl-wolfsburg.png
+Werder Bremen  ->  werder-bremen.png
+
+== GER2 ==
+1. FC Nürnberg  ->  1-fc-nurnberg.png
+Arminia Bielefeld  ->  arminia-bielefeld.png
+Braunschweig  ->  braunschweig.png
+Darmstadt 98  ->  darmstadt-98.png
+Dynamo Dresden  ->  dynamo-dresden.png
+Fortuna Düsseldorf  ->  fortuna-dusseldorf.png
+Greuther Fürth  ->  greuther-furth.png
+Hannover 96  ->  hannover-96.png
+Hertha BSC  ->  hertha-bsc.png
+Holstein Kiel  ->  holstein-kiel.png
+Kaiserslautern  ->  kaiserslautern.png
+Karlsruher SC  ->  karlsruher-sc.png
+Magdeburg  ->  magdeburg.png
+Preußen Münster  ->  preu-en-munster.png
+SC Paderborn  ->  sc-paderborn.png
+Schalke 04  ->  schalke-04.png
+SV Elversberg  ->  sv-elversberg.png
+VfL Bochum  ->  vfl-bochum.png
+
+== ITA ==
+AC Milan  ->  ac-milan.png
+AS Roma  ->  as-roma.png
+Atalanta  ->  atalanta.png
+Bologna  ->  bologna.png
+Cagliari  ->  cagliari.png
+Como  ->  como.png
+Cremonese  ->  cremonese.png
+Fiorentina  ->  fiorentina.png
+Genoa  ->  genoa.png
+Hellas Verona  ->  hellas-verona.png
+Inter Milan  ->  inter-milan.png
+Juventus  ->  juventus.png
+Lazio  ->  lazio.png
+Lecce  ->  lecce.png
+Napoli  ->  napoli.png
+Parma  ->  parma.png
+Pisa  ->  pisa.png
+Sassuolo  ->  sassuolo.png
+Torino  ->  torino.png
+Udinese  ->  udinese.png
+
+== ITA2 ==
+Avellino  ->  avellino.png
+Bari  ->  bari.png
+Carrarese  ->  carrarese.png
+Catanzaro  ->  catanzaro.png
+Cesena  ->  cesena.png
+Empoli  ->  empoli.png
+Frosinone  ->  frosinone.png
+Mantova  ->  mantova.png
+Modena  ->  modena.png
+Monza  ->  monza.png
+Padova  ->  padova.png
+Palermo  ->  palermo.png
+Reggiana  ->  reggiana.png
+Salernitana  ->  salernitana.png
+Sampdoria  ->  sampdoria.png
+Spezia  ->  spezia.png
+Südtirol  ->  sudtirol.png
+Venezia  ->  venezia.png
