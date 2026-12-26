@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/
+    cp -r assets www/ 2>/dev/null || true
           cp manifest.webmanifest sw.js www/ 2>/dev/null || true
           cp *.png www/ 2>/dev/null || true
 
