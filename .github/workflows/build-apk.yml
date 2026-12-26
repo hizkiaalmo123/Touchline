@@ -48,6 +48,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Pasang ikon Touchline
+        run: cp -r android-res/. android/app/src/main/res/
+
       - name: Build APK
         run: |
           cd android
