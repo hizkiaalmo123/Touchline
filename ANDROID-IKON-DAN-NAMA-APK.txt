@@ -1,0 +1,12 @@
+Tambahkan ke workflow build APK.
+
+SEBELUM gradle assembleDebug (setelah "npx cap add android" / "cap sync"):
+    cp -r android-res/. android/app/src/main/res/
+
+SESUDAH gradle assembleDebug:
+    mv android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/Touchline.apk
+
+Ubah path upload artifact menjadi .../apk/debug/Touchline.apk
+
+Pastikan folder assets/ (logo dan foto) ikut disalin ke webDir Capacitor.
+Sesuaikan path "android-res" bila workflow berjalan dari folder lain.
