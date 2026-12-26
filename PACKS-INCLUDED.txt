@@ -1,0 +1,3 @@
+Touchline v28 with bundled offline facepack and logopack.
+Packs are in packs/ and install from Settings > Logo & foto pemain.
+For APK builds, ensure the whole project including packs/ is copied into the Capacitor webDir.
